@@ -54,7 +54,7 @@
 
   /* ---------------- storage ---------------- */
   function defaultDb() {
-    return { v: 2, papers: {}, history: [], settings: { single: false, font: 15, hideClock: false, instant: false } };
+    return { v: 2, papers: {}, history: [], lastPaperId: null, settings: { single: false, font: 15, hideClock: false, instant: false } };
   }
   function loadDb() {
     try {
@@ -64,6 +64,7 @@
       if (!d || typeof d !== 'object') return defaultDb();
       d.papers = d.papers || {};
       d.history = Array.isArray(d.history) ? d.history : [];
+      d.lastPaperId = d.lastPaperId || null;
       d.settings = Object.assign({ single: false, font: 15, hideClock: false, instant: false }, d.settings || {});
       return d;
     } catch (e) { return defaultDb(); }
@@ -351,44 +352,116 @@
       return '<span class="tag">' + TYPE_INFO[t].short + ' ' + counts[t] + '</span>';
     }).join('');
   }
+  var ROW_ICON = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path><path d="M8 13h8M8 17h5"></path></svg>';
+  var ARROW_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+  var OVERVIEW_KINDS = { tf: '判断', mc: '单选', multi: '多选', fill: '程序填空', prog: '编程', code: '代码补全', func: '函数' };
+  function typeIconHtml(t) {
+    var icons = { tf: '✓✗', mc: 'A.', multi: '☑', fill: '</>', prog: '</>', code: '{}', func: 'ƒ' };
+    return '<span class="type-ico">' + esc(icons[t] || '') + '</span>';
+  }
+  var EXAM_WARNINGS = {
+    'final-2021-22': '缺单选及函数题正文',
+    'final-2019-20': '单选第 18 题不计分',
+    'final-2023-24': '仅存档单选 20 题 + 程序填空 1 题',
+    'midterm-2025-26-ch': '原卷缺 2-1 选项',
+    'midterm-2026-zgc': '与 2025–26 毛宇尘 / 陈林班同卷',
+    'midterm-2025-26-yy': '原卷未标分值，已按题型折算'
+  };
+  function overviewKinds(qs) {
+    var counts = {};
+    qs.forEach(function (q) { counts[q.type] = (counts[q.type] || 0) + 1; });
+    return TYPE_ORDER.filter(function (t) { return counts[t]; }).map(function (t) { return OVERVIEW_KINDS[t] || TYPE_INFO[t].short; }).join(' · ');
+  }
+  function truncateText(s, n) {
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    return s.length > n ? s.slice(0, n - 1) + '…' : s;
+  }
+  function rowStatusHtml(s) {
+    if (s.done) return '<div class="col-status status"><i></i>已提交</div>';
+    if (s.answered > 0) return '<div class="col-status status"><i></i>作答中</div>';
+    return '<div class="col-status status"><i></i>未开始</div>';
+  }
   function renderOverview() {
     currentPaper = null;
-    const t = totals();
+    renderHeader(null);
+    app.className = 'pt-main';
     app.innerHTML =
-      '<section class="hero">' +
-        '<div><h1>ADS 历年真题与分讲练习</h1>' +
-        '<p>浙江大学《高级数据结构与算法分析》历年期中 / 期末真题，加上 Pintia 课程作业与小测，按 15 讲分类整理；支持在线作答、自动判分和参考解析，作答进度保存在当前浏览器。</p></div>' +
-        '<div class="hero-stats">' +
-          '<div class="hero-stat"><span>历年真题</span><strong>' + EXAM_LIST.length + '<small>套</small></strong></div>' +
-          '<div class="hero-stat"><span>分讲练习</span><strong>' + LECTURE_LIST.length + '<small>讲</small></strong></div>' +
-          '<div class="hero-stat"><span>题库总量</span><strong class="primary">' + t.totalQ + '<small>题</small></strong></div>' +
-          '<div class="hero-stat"><span>已提交</span><strong>' + t.submitted + '<small>次</small></strong></div>' +
-        '</div>' +
-      '</section>' +
-      '<div class="seg-tabs" role="tablist" aria-label="概览分类">' +
-        '<button type="button" role="tab" data-action="switch-tab" data-tab="exams" class="' + (view.tab === 'exams' ? 'active' : '') + '" aria-selected="' + (view.tab === 'exams') + '">历年真题<small>' + EXAM_LIST.length + ' 套</small></button>' +
-        '<button type="button" role="tab" data-action="switch-tab" data-tab="lectures" class="' + (view.tab === 'lectures' ? 'active' : '') + '" aria-selected="' + (view.tab === 'lectures') + '">分讲练习<small>' + LECTURE_LIST.length + ' 讲</small></button>' +
-      '</div>' +
-      '<div id="overviewBody"></div>';
+      '<div class="homebg"><main id="lobby">' +
+        '<div class="homehead"><h1>' + (view.tab === 'lectures' ? '分讲练习' : '试卷概览') + '</h1><span class="countlabel" id="overviewCount"></span></div>' +
+        '<div id="overviewBody"></div>' +
+        '<p class="homefoot">进度保存在此浏览器中。试卷右上角可切换「整卷提交 / 即时批改」模式；未作答或答错的题目可展开参考解析。</p>' +
+      '</main></div>';
     renderOverviewBody();
   }
   function renderOverviewBody() {
     const body = $('#overviewBody');
     if (!body) return;
-    if (view.tab === 'lectures') { renderLectures(body); return; }
+    const isLec = view.tab === 'lectures';
+    const allList = isLec ? LECTURE_LIST : EXAM_LIST;
+    let doneCount = 0;
+    allList.forEach(function (p) { if (paperStats(p).done) doneCount += 1; });
+    const countEl = $('#overviewCount');
+    if (countEl) countEl.textContent = '已提交 ' + doneCount + ' / ' + allList.length + ' ' + (isLec ? '讲' : '套');
     const mids = EXAM_LIST.filter(function (e) { return e.kind === 'midterm'; }).length;
     const finals = EXAM_LIST.filter(function (e) { return e.kind !== 'midterm'; }).length;
-    body.innerHTML =
-      '<div class="section-bar">' +
-        '<div class="chips" role="tablist" aria-label="真题类型筛选">' +
-          '<button type="button" class="chip ' + (view.filter === 'all' ? 'active' : '') + '" data-action="filter" data-filter="all">全部 ' + EXAM_LIST.length + '</button>' +
-          '<button type="button" class="chip ' + (view.filter === 'midterm' ? 'active' : '') + '" data-action="filter" data-filter="midterm">期中 ' + mids + '</button>' +
-          '<button type="button" class="chip ' + (view.filter === 'final' ? 'active' : '') + '" data-action="filter" data-filter="final">期末 ' + finals + '</button>' +
-        '</div>' +
-        '<span class="hint">期中与期末历年卷并列；未作答 / 答错的客观题已附参考答案与解析</span>' +
-      '</div>' +
-      '<div id="examGridWrap"></div>';
-    renderExamGrid();
+    let switches = '<div class="switches">' +
+      '<button type="button" data-action="switch-tab" data-tab="exams" class="' + (!isLec ? 'sel' : '') + '">历年真题 <small>' + EXAM_LIST.length + '</small></button>' +
+      '<button type="button" data-action="switch-tab" data-tab="lectures" class="' + (isLec ? 'sel' : '') + '">分讲练习 <small>' + LECTURE_LIST.length + '</small></button>';
+    if (!isLec) {
+      switches += '<div class="switches-right">' +
+        '<button type="button" class="' + (view.filter === 'all' ? 'on' : '') + '" data-action="filter" data-filter="all">全部 ' + EXAM_LIST.length + '</button>' +
+        '<button type="button" class="' + (view.filter === 'midterm' ? 'on' : '') + '" data-action="filter" data-filter="midterm">期中 ' + mids + '</button>' +
+        '<button type="button" class="' + (view.filter === 'final' ? 'on' : '') + '" data-action="filter" data-filter="final">期末 ' + finals + '</button>' +
+      '</div>';
+    }
+    switches += '</div>';
+    let rowsHtml = '';
+    if (isLec) {
+      rowsHtml = '<section class="sheets mode0">' +
+        '<div class="sheet labels lecture-sheet"><div>讲次</div><div>主题 / 内容</div><div>客观题进度</div><div>状态</div><div>操作</div></div>' +
+        LECTURE_LIST.map(function (l) {
+          const s = paperStats(l);
+          const rowCls = s.done ? 'st3' : (s.answered > 0 ? 'st2' : 'st1');
+          const p = s.done ? 100 : pct(s.answered, s.gradable || s.totalQ);
+          const chips = (l.sets || []).map(function (set) {
+            return '<span>' + esc(set.kind) + ' ' + esc(set.short) + ' · ' + set.count + ' 题</span>';
+          }).join('');
+          const action = s.done ? '查看详情' : (s.answered > 0 ? '继续练习' : '进入练习');
+          return '<a class="sheet entry lecture-sheet ' + rowCls + '" href="#/paper/' + encodeURIComponent(l.key) + '">' +
+            '<div class="col-year schoolyear"><span class="sy-icon">' + ROW_ICON + '</span><span class="sy-text"><span class="sy-main">第 ' + l.no + ' 讲</span></span></div>' +
+            '<div class="col-kinds"><div class="kinds-title">' + esc(l.title_zh) + '</div><div class="kinds">' + esc(l.title_en) + (chips ? '<div class="set-tags">' + chips + '</div>' : '') + '</div></div>' +
+            '<div class="col-meter meter"><span class="rail"><b style="width:' + p + '%"></b></span><span class="digits">' + s.answered + ' / ' + (s.gradable || s.totalQ) + '</span></div>' +
+            rowStatusHtml(s) +
+            '<div class="col-action"><span class="enter">' + action + ARROW_ICON + '</span></div>' +
+          '</a>';
+        }).join('') +
+      '</section>';
+    } else {
+      let list = EXAM_LIST;
+      if (view.filter !== 'all') list = EXAM_LIST.filter(function (e) { return e.kind === view.filter; });
+      if (!list.length) {
+        body.innerHTML = switches + '<section class="sheets mode0"><div class="emptylist"><p>暂无符合条件的试卷</p><a class="btn outline" href="#/overview/exams">查看全部试卷</a></div></section>';
+        return;
+      }
+      rowsHtml = '<section class="sheets mode0">' +
+        '<div class="sheet labels"><div>学年 / 学期</div><div>试卷内容</div><div>客观题进度</div><div>状态</div><div>操作</div></div>' +
+        list.map(function (e) {
+          const s = paperStats(e);
+          const rowCls = s.done ? 'st3' : (s.answered > 0 ? 'st2' : 'st1');
+          const p = s.done ? 100 : pct(s.answered, s.gradable || s.totalQ);
+          const action = s.done ? '查看详情' : (s.answered > 0 ? '继续答题' : '开始答题');
+          const warn = EXAM_WARNINGS[e.key] ? '<small class="warn">' + esc(EXAM_WARNINGS[e.key]) + '</small>' : '';
+          return '<a class="sheet entry ' + rowCls + '" href="#/paper/' + encodeURIComponent(e.key) + '" title="' + esc((e.source || '') + ' ' + (e.note || '')) + '">' +
+            '<div class="col-year schoolyear"><span class="sy-icon">' + ROW_ICON + '</span><span class="sy-text"><span class="sy-main">' + esc((e.year || '').replace('-', '–')) + '<em>' + esc(e.term || '') + '</em></span></span></div>' +
+            '<div class="col-kinds"><div class="kinds-title">' + esc(e.title) + '</div><div class="kinds">' + esc(overviewKinds(e.questions)) + warn + '</div></div>' +
+            '<div class="col-meter meter"><span class="rail"><b style="width:' + p + '%"></b></span><span class="digits">' + s.answered + ' / ' + (s.gradable || s.totalQ) + '</span></div>' +
+            rowStatusHtml(s) +
+            '<div class="col-action"><span class="enter">' + action + ARROW_ICON + '</span></div>' +
+          '</a>';
+        }).join('') +
+      '</section>';
+    }
+    body.innerHTML = switches + rowsHtml;
   }
   function examCardHtml(e) {
     const s = paperStats(e);
@@ -436,38 +509,52 @@
     }).join('');
   }
   function renderLectures(body) {
-    if (!LECTURE_LIST.length) { body.innerHTML = '<div class="empty-state">暂无分讲练习。</div>'; return; }
-    const totalQ = LECTURE_LIST.reduce(function (a, l) { return a + l.questions.length; }, 0);
-    body.innerHTML =
-      '<div class="section-bar"><h2>按讲练习 · 作业与小测</h2><span class="hint">共 ' + LECTURE_LIST.length + ' 讲 / ' + totalQ + ' 题，按 Pintia 每讲内容归类</span></div>' +
-      '<div class="lecture-grid">' + LECTURE_LIST.map(function (l) {
-        const s = paperStats(l);
-        const p = s.done ? 100 : pct(s.answered, s.gradable || s.totalQ);
-        const chips = (l.sets || []).map(function (set) {
-          return '<span class="set-chip"><b>' + esc(set.kind) + '</b>' + esc(set.short) + ' · ' + set.count + ' 题</span>';
-        }).join('');
-        let footScore;
-        if (s.done && s.result) footScore = '得分 <span class="score">' + fmtNum(s.result.total) + '</span> / ' + fmtNum(s.result.max);
-        else if (s.answered > 0) footScore = '已答 <span class="num">' + s.answered + '</span> 题';
-        else footScore = '尚未开始';
-        return '<article class="lecture-card">' +
-          '<div class="lecture-head"><span class="lecture-no">' + l.no + '</span><div><h3>' + esc(l.title_zh) + '</h3><p>' + esc(l.title_en) + '</p></div></div>' +
-          '<div class="set-chips">' + chips + '</div>' +
-          '<div class="progress-row"><div class="progress"><i style="width:' + p + '%"></i></div><span class="num">' + s.answered + ' / ' + (s.gradable || s.totalQ) + '</span></div>' +
-          '<div class="paper-foot"><div class="score-line">' + footScore + '</div>' +
-            '<a class="btn ' + (s.done ? 'soft' : 'primary') + ' sm" href="#/paper/' + encodeURIComponent(l.key) + '">' + (s.done ? '查看练习' : s.answered > 0 ? '继续练习' : '进入练习') + '</a>' +
-          '</div>' +
-        '</article>';
-      }).join('') + '</div>';
+    renderOverviewBody();
+  }
+
+  /* ---------------- header ---------------- */
+  var LOCAL_TAG = '<span class="local-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c2.8-.9 5.3-.6 8 1.1v12c-2.7-1.7-5.2-2-8-1.1z"></path><path d="M20 5.5c-2.8-.9-5.3-.6-8 1.1v12c2.7-1.7 5.2-2 8-1.1z"></path><path d="M7 9h3M7 12h3M14 9h3M14 12h3"></path></svg>本地练习</span>';
+  var GEAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>';
+  var CLOCK_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>';
+  function renderHeader(paper, st) {
+    const back = $('#headerBack'), title = $('#headerTitle'), tools = $('#headerTools');
+    if (!tools) return;
+    if (!paper) {
+      if (back) back.classList.add('hidden');
+      if (title) title.textContent = '浙江大学《高级数据结构与算法分析》';
+      tools.innerHTML = LOCAL_TAG;
+      return;
+    }
+    if (back) back.classList.remove('hidden');
+    if (title) title.textContent = '浙江大学 · ' + paper.title;
+    const state = st || getState(paper.key);
+    const done = !!state.done;
+    const instant = isInstantMode();
+    const timerStyle = db.settings.hideClock ? ' style="display:none"' : '';
+    tools.innerHTML =
+      '<span class="practiceState' + (done ? ' done' : '') + '">' + (done ? '已提交' : '作答中') + '</span>' +
+      '<span class="timer"' + timerStyle + '>' + CLOCK_ICON + '<span class="timer-text">' + fmtClock(elapsedOf(state)) + '</span></span>' +
+      '<button type="button" class="mode-switch" data-action="toggle-mode" aria-label="切换批改模式" title="点击切换：整卷提交 / 即时批改">' +
+        '<span class="mode-opt' + (!instant ? ' on' : '') + '">整卷提交</span>' +
+        '<span class="mode-opt' + (instant ? ' on' : '') + '">即时批改</span>' +
+      '</button>' +
+      (done
+        ? '<button type="button" class="btn outline sm" data-action="open-result">本卷详情</button><button type="button" class="btn danger sm" data-action="restart">重做</button>'
+        : '<button type="button" class="btn outline sm" data-action="paper-info">本卷详情</button><button type="button" class="btn primary sm" data-action="submit">' + (instant ? '交卷并记录' : '提交客观题') + '</button>') +
+      '<div class="settings-wrap">' +
+        '<button type="button" class="circleBtn" data-action="toggle-settings" aria-label="设置" title="设置">' + GEAR_ICON + '</button>' +
+        '<div id="settingsPanel" class="settings-panel hidden"></div>' +
+      '</div>' + LOCAL_TAG;
   }
 
   /* ---------------- paper ---------------- */
   function renderPaper(pid) {
     const paper = getPaper(pid);
     if (!paper) { location.hash = '#/overview/exams'; return; }
-    if (!paper.types.length) { app.innerHTML = '<div class="empty-state">本卷暂无题目。</div>'; return; }
+    if (!paper.types.length) { app.innerHTML = '<div class="emptylist">本卷暂无题目。</div>'; return; }
     currentPaper = paper;
     view.mode = 'paper'; view.paperId = pid; view.settingsOpen = false;
+    db.lastPaperId = pid; saveSoon();
     const st = getState(pid);
     const types = paper.types;
     if (!view.type || types.indexOf(view.type) === -1) {
@@ -476,35 +563,9 @@
     const qs = typeQuestions(paper, view.type);
     view.pos = Math.max(0, Math.min(Number(st.lastPos) || 0, Math.max(0, qs.length - 1)));
     if (st.done && !st.result) st.result = calcResult(paper, st);
-    const done = !!st.done;
-    const res = done ? st.result : null;
-    const instant = isInstantMode();
-    const modeSwitch = '<button type="button" class="mode-switch" data-action="toggle-mode" aria-label="切换批改模式" title="点击切换：整卷提交 / 即时批改">' +
-      '<span class="mode-opt' + (!instant ? ' on' : '') + '">整卷提交</span>' +
-      '<span class="mode-opt' + (instant ? ' on' : '') + '">即时批改</span>' +
-    '</button>';
+    renderHeader(paper, st);
+    app.className = 'pt-main paper-mode';
     app.innerHTML =
-      '<div class="paper-topline">' +
-        '<a class="back-link" href="#/overview/' + view.tab + '">← 返回概览</a>' +
-        '<div class="paper-heading"><h1>' + esc(paper.title) + '</h1><p>' + esc(paper.sub) + '</p></div>' +
-        '<div class="paper-tools">' +
-          '<span class="timer"' + (db.settings.hideClock ? ' style="display:none"' : '') + '>' +
-            '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>' +
-            '<span class="timer-text num">' + fmtClock(elapsedOf(st)) + '</span>' +
-          '</span>' + modeSwitch +
-          '<div class="settings-wrap">' +
-            '<button type="button" class="btn ghost sm" data-action="toggle-settings" aria-haspopup="true">' +
-              '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>' +
-              '设置' +
-            '</button>' +
-            '<div id="settingsPanel" class="settings-panel hidden"></div>' +
-          '</div>' +
-          (done
-            ? '<button type="button" class="btn sm" data-action="open-result">本卷详情</button><button type="button" class="btn danger sm" data-action="restart">重做</button>'
-            : '<button type="button" class="btn primary sm" data-action="submit">' + (instant ? '交卷并记录' : '提交客观题') + '</button>') +
-        '</div>' +
-      '</div>' +
-      (done ? resultStripHtml(paper, res, st) : '') +
       '<div class="paper-layout">' +
         '<aside class="paper-side" id="paperSide"></aside>' +
         '<section class="paper-main" id="paperMain"></section>' +
@@ -534,7 +595,7 @@
       let answered = 0;
       qs.forEach(function (q) { if (isAnswered(q, st)) answered += 1; });
       return '<button type="button" class="type-btn ' + (t === view.type ? 'active' : '') + '" data-action="switch-type" data-type="' + t + '">' +
-        '<span>' + TYPE_INFO[t].short + '</span><span class="count">' + answered + ' / ' + qs.length + '</span></button>';
+        typeIconHtml(t) + '<span>' + TYPE_INFO[t].name + '</span><span class="count">' + answered + ' / ' + qs.length + '</span></button>';
     }).join('');
     const qs = typeQuestions(paper, view.type);
     const nums = qs.map(function (q, i) {
@@ -546,13 +607,15 @@
       if (i === view.pos) cls += ' here';
       return '<button type="button" class="' + cls + '" data-action="jump" data-index="' + i + '" title="第 ' + (i + 1) + ' 题">' + (i + 1) + '</button>';
     }).join('');
+    let totalMax = 0;
+    qs.forEach(function (q) { if (q._gradable) totalMax += q._max || 0; });
     side.innerHTML =
       '<div class="side-card">' +
         '<p class="side-title side-title-row"><span>题型</span><span class="side-count-label">作答 / 题数</span></p>' +
         '<div class="type-nav">' + typeNav + '</div>' +
       '</div>' +
-      '<div class="side-card">' +
-        '<p class="side-title">' + esc(TYPE_INFO[view.type].name) + ' · ' + qs.length + ' 题</p>' +
+      '<div class="side-card side-numbers">' +
+        '<p class="side-title side-title-row"><span>' + esc(TYPE_INFO[view.type].name) + '</span><span class="side-legend-label">图例</span></p>' +
         '<div class="num-grid" id="numGrid">' + nums + '</div>' +
         '<p class="side-hint">' +
           '<span class="legend-dot answered"></span>已答 ' +
@@ -560,31 +623,55 @@
           '<span class="legend-dot wrong"></span>错误' +
         '</p>' +
         (instant ? '<p class="side-mode-hint">即时批改：判断题 / 单选题选择后立即判分；多选与程序填空点击“批改本题”。</p>' : '') +
-        '<label class="side-check"><input type="checkbox" data-action="toggle-single" ' + (db.settings.single ? 'checked' : '') + '> 单题作答</label>' +
+        '<div class="side-total">共 ' + fmtNum(totalMax) + ' 分</div>' +
       '</div>';
+  }
+  function scrollPaperTop() {
+    const sc = $('#paperScroll');
+    if (sc) sc.scrollTop = 0;
+    else window.scrollTo(0, 0);
   }
   function renderMain() {
     const main = $('#paperMain'); if (!main || !currentPaper) return;
     const paper = currentPaper, st = getState(paper.key), done = !!st.done;
     const qs = typeQuestions(paper, view.type);
-    if (!qs.length) { main.innerHTML = '<div class="empty-state">本卷暂无此类题目。</div>'; return; }
+    if (!qs.length) { main.innerHTML = '<div class="emptylist"><p>本卷暂无此类题目。</p></div>'; return; }
     if (view.pos < 0) view.pos = 0;
     if (view.pos > qs.length - 1) view.pos = qs.length - 1;
     const single = !!db.settings.single;
     const list = single ? [qs[view.pos]] : qs;
-    const singleNav = single
-      ? '<span class="muted num" style="font-size:12px;margin-right:4px">' + (view.pos + 1) + ' / ' + qs.length + '</span>' +
-        '<button type="button" class="btn sm" data-action="prev-q"' + (view.pos <= 0 ? ' disabled' : '') + '>上一题</button>' +
-        '<button type="button" class="btn sm" data-action="next-q"' + (view.pos >= qs.length - 1 ? ' disabled' : '') + '>下一题</button>'
-      : '<button type="button" class="btn sm" data-action="prev-q">上一题</button><button type="button" class="btn sm" data-action="next-q">下一题</button>';
+    const res = done ? (st.result || calcResult(paper, st)) : null;
+    const navTitle = TYPE_INFO[view.type].name + '（' + qs.length + ' 题' + (single ? ' · 单题 ' + (view.pos + 1) + '/' + qs.length : '') + '）';
+    const fullSource = [paper.source || paper.sub || '', paper.note || ''].filter(Boolean).join(' · ');
+    const sourceLine = truncateText(fullSource, 120);
     main.innerHTML =
-      '<div class="qlist-head">' +
-        '<h2>' + TYPE_INFO[view.type].name + '<span class="sub">' + qs.length + ' 题' + (single ? ' · 单题模式' : '') + '</span></h2>' +
-        '<div class="qlist-tools">' + singleNav + '</div>' +
+      '<div class="paper-navbar">' +
+        '<span class="nav-type">‹ ' + esc(TYPE_INFO[view.type].short) + '</span>' +
+        '<span class="nav-title">' + navTitle + '</span>' +
+        '<div class="nav-arrows">' +
+          '<button type="button" class="nav-link" data-action="prev-q">‹ 上一题</button>' +
+          '<button type="button" class="nav-link" data-action="next-q">下一题 ›</button>' +
+        '</div>' +
       '</div>' +
-      '<div id="questions">' + list.map(function (q) {
-        return renderQuestion(q, qs.indexOf(q), done, st);
-      }).join('') + '</div>';
+      '<div class="desc-tabs">' +
+        '<span class="desc-tab">题目描述</span>' +
+        '<button type="button" class="fullscreen-btn" data-action="fullscreen"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg>全屏浏览</button>' +
+      '</div>' +
+      '<div class="paper-scroll" id="paperScroll">' +
+        (done ? resultStripHtml(paper, res, st) : '') +
+        '<div class="paper-source-line" title="' + esc(fullSource) + '">' + esc(sourceLine) + '</div>' +
+        '<div id="questions">' + list.map(function (q) {
+          return renderQuestion(q, qs.indexOf(q), done, st);
+        }).join('') + '</div>' +
+      '</div>' +
+      '<div class="paper-footer">' +
+        '<button type="button" class="nav-link" data-action="prev-q">‹ 上一题</button>' +
+        '<div class="footer-mid">' +
+          '<button type="button" class="btn primary" data-action="save-paper">保存</button>' +
+          '<label class="side-check"><input type="checkbox" data-action="toggle-single" ' + (db.settings.single ? 'checked' : '') + '> 单题作答</label>' +
+        '</div>' +
+        '<button type="button" class="nav-link" data-action="next-q">下一题 ›</button>' +
+      '</div>';
     hydrateFillInputs();
     scheduleTypeset(main);
   }
@@ -616,7 +703,7 @@
         const wrongPick = showResult && selected && !correct;
         const missed = showResult && correct && !selected;
         const cls = ['opt-label', selected ? 'checked' : '', correct ? 'correct' : '', wrongPick ? 'wrong' : '', missed ? 'missed' : '', showResult ? 'disabled' : ''].filter(Boolean).join(' ');
-        const bodyHtml = q.type === 'tf' ? (i === 0 ? '正确' : '错误') : (opts[i] || esc((q.options_plain || [])[i] || ''));
+        const bodyHtml = q.type === 'tf' ? '' : (opts[i] || esc((q.options_plain || [])[i] || ''));
         rows.push(
           '<label class="' + cls + '" data-opt="' + i + '">' +
             '<input type="' + (multi ? 'checkbox' : 'radio') + '" name="q_' + esc(q._key) + '" value="' + key + '" data-pick="1" data-q="' + esc(q._key) + '" data-key="' + key + '"' + (selected ? ' checked' : '') + ((showResult || !gradable) ? ' disabled' : '') + '>' +
@@ -651,9 +738,10 @@
     return '<article class="question-card ' + (q._gradable ? '' : 'ungraded') + '" data-qid="' + esc(q._key) + '" data-index="' + idx + '">' +
       '<div class="q-head">' +
         '<span class="q-label">' + esc(q.label || (idx + 1)) + '</span>' +
-        (q.score != null ? '<span class="q-score">' + fmtNum(q.score) + ' 分</span>' : '') +
-        titleTag + sourceTag + headRight +
+        (q.score != null ? '<span class="q-score">分数 ' + fmtNum(q.score) + '</span>' : '') +
+        titleTag + headRight +
         '<span class="spacer"></span>' +
+        (q.source_set ? sourceTag : '<span class="q-unit">单位 浙江大学</span>') +
         '<span class="q-status-slot">' + statusHtml + '</span>' +
       '</div>' +
       '<div class="q-stem rendered-markdown">' + (q.stem_html || '<p></p>') + '</div>' +
@@ -834,11 +922,11 @@
     const st = getState(paper.key);
     if (t !== view.type) {
       view.type = t; view.pos = pos; st.lastType = t; st.lastPos = pos; saveSoon();
-      renderSidebar(); renderMain(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderSidebar(); renderMain(); scrollPaperTop();
       return;
     }
     view.pos = pos; st.lastPos = pos; saveSoon();
-    if (db.settings.single) { renderMain(); renderSidebar(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (db.settings.single) { renderMain(); renderSidebar(); scrollPaperTop(); }
     else {
       renderSidebar();
       const card = $('.question-card[data-index="' + pos + '"]', app);
@@ -851,7 +939,7 @@
     if (index < 0 || index >= qs.length) return;
     const st = getState(currentPaper.key);
     view.pos = index; st.lastPos = index; saveSoon();
-    if (db.settings.single) { renderMain(); renderSidebar(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (db.settings.single) { renderMain(); renderSidebar(); scrollPaperTop(); }
     else {
       renderSidebar();
       const card = $('.question-card[data-index="' + index + '"]', app);
@@ -864,7 +952,7 @@
     const st = getState(currentPaper.key);
     view.type = type; view.pos = 0; st.lastType = type; st.lastPos = 0; saveSoon();
     renderSidebar(); renderMain();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollPaperTop();
   }
   function applySettingsUi() {
     document.documentElement.style.setProperty('--problemSize', (db.settings.font || 15) + 'px');
@@ -946,6 +1034,22 @@
       '<div class="modal-actions"><button type="button" class="btn" data-action="modal-close">查看试卷</button><a class="btn primary" href="#/overview/' + view.tab + '" data-action="modal-close">返回概览</a></div>'
     );
   }
+  function openPaperInfo() {
+    if (!currentPaper) return;
+    const paper = currentPaper, st = getState(paper.key), res = calcResult(paper, st);
+    const mode = isInstantMode() ? '即时批改' : '整卷提交';
+    openModal(
+      '<h3>' + esc(paper.title) + '</h3>' +
+      '<p>' + esc(paper.sub || '') + '</p>' +
+      (paper.note ? '<p>' + esc(paper.note) + '</p>' : '') +
+      '<div class="kpi-row">' +
+        '<div class="kpi"><span>题目总数</span><strong>' + paper.questions.length + ' 题</strong></div>' +
+        '<div class="kpi"><span>可自动判分</span><strong>' + res.n + ' 题 / ' + fmtNum(res.max) + ' 分</strong></div>' +
+        '<div class="kpi"><span>当前批改模式</span><strong>' + mode + '</strong></div>' +
+      '</div>' +
+      '<div class="modal-actions"><button type="button" class="btn primary" data-action="modal-close">知道了</button></div>'
+    );
+  }
   function confirmRestart() {
     if (!currentPaper) return;
     openModal(
@@ -992,41 +1096,92 @@
     renderPaper(paper.key);
   }
 
-  /* ---------------- records ---------------- */
+  /* ---------------- records & scores ---------------- */
+  function kindTagHtml(r) {
+    const k = r.kind === 'midterm' ? 'midterm' : (r.kind === 'final' ? 'final' : 'lecture');
+    return '<span class="tag ' + k + '">' + esc(r.kindLabel || (r.kind === 'lecture' ? '分讲' : (r.kind === 'midterm' ? '期中' : '期末'))) + '</span>';
+  }
+  function emptyListHtml(text) {
+    return '<section class="sheets mode0"><div class="emptylist"><p>' + esc(text) + '</p><a class="btn outline" href="#/overview/exams">查看全部试卷</a></div></section>';
+  }
   function renderRecords() {
     currentPaper = null;
+    renderHeader(null);
+    app.className = 'pt-main';
     const hist = db.history.slice().sort(function (a, b) { return b.at - a.at; });
-    const head = '<div class="section-bar"><h2>刷题记录</h2>' +
-      (hist.length ? '<button type="button" class="btn danger sm" data-action="clear-history">清空记录</button>' : '') + '</div>';
+    let content;
     if (!hist.length) {
-      app.innerHTML = head + '<div class="empty-state">还没有提交记录。完成一套试卷或一讲练习并提交后，成绩会保存在这里。<br><br><a class="btn primary" href="#/overview/exams">去刷题</a></div>';
-      return;
+      content = emptyListHtml('还没有提交记录');
+    } else {
+      const rows = hist.map(function (r) {
+        return '<div class="sheet entry records-row">' +
+          '<div class="col-kinds"><a class="row-link" href="#/paper/' + encodeURIComponent(r.paperId) + '">' + esc(r.paperTitle || r.paperId) + '</a></div>' +
+          '<div class="col-kind">' + kindTagHtml(r) + '</div>' +
+          '<div class="col-time num">' + esc(fmtDate(r.at)) + '</div>' +
+          '<div class="col-duration num">' + fmtClock(r.seconds) + '</div>' +
+          '<div class="col-correct num">' + r.correct + ' / ' + r.n + '</div>' +
+          '<div class="col-score num"><span class="score-strong' + (pct(r.score, r.max) >= 60 ? ' pass' : '') + '">' + fmtNum(r.score) + '</span> / ' + fmtNum(r.max) + '</div>' +
+          '<div class="col-action"><a class="enter" href="#/paper/' + encodeURIComponent(r.paperId) + '">查看' + ARROW_ICON + '</a></div>' +
+        '</div>';
+      }).join('');
+      content = '<div class="records-sheet"><section class="sheets mode0">' +
+        '<div class="sheet labels"><div>试卷 / 练习</div><div>类型</div><div>提交时间</div><div>答题用时</div><div>答对</div><div>客观题得分</div><div>操作</div></div>' +
+        rows + '</section></div>';
     }
-    const rows = hist.map(function (r, i) {
-      const kindCls = r.kind === 'midterm' ? 'blue' : (r.kind === 'final' ? 'gray' : 'green');
-      return '<tr>' +
-        '<td><a href="#/paper/' + encodeURIComponent(r.paperId) + '" style="font-weight:600">' + esc(r.paperTitle || r.paperId) + '</a></td>' +
-        '<td><span class="badge ' + kindCls + '">' + esc(r.kindLabel || r.kind) + '</span></td>' +
-        '<td class="num">' + esc(fmtDate(r.at)) + '</td>' +
-        '<td class="num">' + fmtClock(r.seconds) + '</td>' +
-        '<td class="num">' + r.correct + ' / ' + r.n + '</td>' +
-        '<td class="num"><span class="score">' + fmtNum(r.score) + '</span> / ' + fmtNum(r.max) + '</td>' +
-        '<td><a class="btn ghost sm" href="#/paper/' + encodeURIComponent(r.paperId) + '">查看</a></td>' +
-      '</tr>';
-    }).join('');
-    app.innerHTML = head +
-      '<div class="records-card"><div class="table-wrap"><table class="records-table">' +
-        '<thead><tr><th>试卷 / 练习</th><th>类型</th><th>提交时间</th><th>用时</th><th>答对</th><th>得分</th><th></th></tr></thead>' +
-        '<tbody>' + rows + '</tbody>' +
-      '</table></div></div>' +
-      '<p class="muted" style="font-size:12px;margin-top:12px">成绩与进度仅保存在当前浏览器（localStorage），不会上传到任何服务器。</p>';
+    app.innerHTML =
+      '<div class="homebg"><main id="lobby">' +
+        '<div class="homehead"><h1>提交列表</h1>' +
+          (hist.length ? '<div class="head-actions"><span class="countlabel">共 ' + hist.length + ' 条</span><button type="button" class="clear-link" data-action="clear-history">清空记录</button></div>' : '') +
+        '</div>' +
+        content +
+        '<p class="homefoot">进度保存在此浏览器中（localStorage），不会上传到任何服务器。</p>' +
+      '</main></div>';
+  }
+  function renderScores() {
+    currentPaper = null;
+    renderHeader(null);
+    app.className = 'pt-main';
+    const latest = {};
+    db.history.forEach(function (r) {
+      if (!latest[r.paperId] || r.at > latest[r.paperId].at) latest[r.paperId] = r;
+    });
+    const rowsData = Object.keys(latest).map(function (k) { return latest[k]; }).sort(function (a, b) { return b.at - a.at; });
+    let content;
+    if (!rowsData.length) {
+      content = emptyListHtml('还没有提交记录');
+    } else {
+      const rows = rowsData.map(function (r) {
+        const rate = pct(r.score, r.max);
+        return '<div class="sheet entry scores-row">' +
+          '<div class="col-kinds"><a class="row-link" href="#/paper/' + encodeURIComponent(r.paperId) + '">' + esc(r.paperTitle || r.paperId) + '</a></div>' +
+          '<div class="col-kind">' + kindTagHtml(r) + '</div>' +
+          '<div class="col-correct num">' + r.correct + ' / ' + r.n + '</div>' +
+          '<div class="col-rate num">' + rate + '%</div>' +
+          '<div class="col-score num"><span class="score-strong' + (rate >= 60 ? ' pass' : '') + '">' + fmtNum(r.score) + '</span> / ' + fmtNum(r.max) + '</div>' +
+          '<div class="col-action"><a class="enter" href="#/paper/' + encodeURIComponent(r.paperId) + '">查看试卷' + ARROW_ICON + '</a></div>' +
+        '</div>';
+      }).join('');
+      content = '<div class="scores-sheet"><section class="sheets mode0">' +
+        '<div class="sheet labels"><div>试卷 / 练习</div><div>类型</div><div>答对题数</div><div>得分率</div><div>客观题得分</div><div>操作</div></div>' +
+        rows + '</section></div>';
+    }
+    app.innerHTML =
+      '<div class="homebg"><main id="lobby">' +
+        '<div class="homehead"><h1>客观题成绩</h1><span class="countlabel">' + rowsData.length + ' 条成绩记录</span></div>' +
+        content +
+        '<p class="homefoot">每套试卷 / 练习显示最近一次提交成绩；历史记录可在「提交列表」查看。</p>' +
+      '</main></div>';
   }
 
   /* ---------------- navigation ---------------- */
   function updateNav() {
-    $$('.topnav a').forEach(function (a) {
+    $$('.pt-nav-item').forEach(function (a) {
       const nav = a.getAttribute('data-nav');
-      const active = (nav === 'records' && view.mode === 'records') || (nav === 'overview' && view.mode !== 'records');
+      const active =
+        (nav === 'overview' && view.mode === 'overview') ||
+        (nav === 'questions' && view.mode === 'paper') ||
+        (nav === 'records' && view.mode === 'records') ||
+        (nav === 'scores' && view.mode === 'scores');
       a.classList.toggle('active', active);
     });
   }
@@ -1040,8 +1195,16 @@
       view.mode = 'paper'; view.paperId = decodeURIComponent(segs[1]);
       view.type = null; // let paper restore last type
       renderPaper(view.paperId);
+    } else if (segs[0] === 'questions') {
+      let target = db.lastPaperId || (currentPaper && currentPaper.key);
+      if (!target || !REG[target]) target = EXAM_LIST.length ? EXAM_LIST[0].key : null;
+      if (target) location.hash = '#/paper/' + encodeURIComponent(target);
+      else location.hash = '#/overview/exams';
+      return;
     } else if (segs[0] === 'records') {
       view.mode = 'records'; renderRecords(); updateNav(); window.scrollTo(0, 0);
+    } else if (segs[0] === 'scores') {
+      view.mode = 'scores'; renderScores(); updateNav(); window.scrollTo(0, 0);
     } else {
       view.mode = 'overview'; view.tab = segs[1] === 'lectures' ? 'lectures' : 'exams';
       renderOverview(); updateNav(); window.scrollTo(0, 0);
@@ -1057,6 +1220,7 @@
     if (act === 'modal-backdrop') { if (e.target === actEl) closeModal(); return; }
     if (modalHandlers[act]) { e.preventDefault(); modalHandlers[act](e, actEl); return; }
     if (act === 'modal-close' && actEl.tagName !== 'A') { e.preventDefault(); closeModal(); return; }
+    if (act === 'header-back') { location.hash = '#/overview/' + (view.tab || 'exams'); return; }
     if (act === 'switch-tab') {
       const tab = actEl.getAttribute('data-tab');
       if (view.mode === 'overview' && view.tab === tab) return;
@@ -1088,6 +1252,15 @@
     if (act === 'submit') { doSubmit(); return; }
     if (act === 'confirm-submit') { finishSubmit(); return; }
     if (act === 'open-result') { openResultModal(false); return; }
+    if (act === 'paper-info') { openPaperInfo(); return; }
+    if (act === 'save-paper') { saveDb(); toast('已保存'); return; }
+    if (act === 'fullscreen') {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+        else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+      } catch (err) {}
+      return;
+    }
     if (act === 'restart') { confirmRestart(); return; }
     if (act === 'confirm-restart') { doRestart(); return; }
     if (act === 'clear-history') {
