@@ -611,7 +611,7 @@
     qs.forEach(function (q) { if (q._gradable) totalMax += q._max || 0; });
     side.innerHTML =
       '<div class="side-card">' +
-        '<p class="side-title side-title-row"><span>题型</span><span class="side-count-label">作答 / 题数</span></p>' +
+        '<p class="side-title side-title-row"><span>题目总览</span><span class="side-count-label">作答 / 题数</span></p>' +
         '<div class="type-nav">' + typeNav + '</div>' +
       '</div>' +
       '<div class="side-card side-numbers">' +
@@ -704,8 +704,10 @@
         const missed = showResult && correct && !selected;
         const cls = ['opt-label', selected ? 'checked' : '', correct ? 'correct' : '', wrongPick ? 'wrong' : '', missed ? 'missed' : '', showResult ? 'disabled' : ''].filter(Boolean).join(' ');
         const bodyHtml = q.type === 'tf' ? '' : (opts[i] || esc((q.options_plain || [])[i] || ''));
+        const optText = String((q.options_plain || [])[i] || '').replace(/\s+/g, '');
+        const optWidth = q.type === 'tf' ? '25%' : (optText.length <= 14 ? '25%' : '100%');
         rows.push(
-          '<label class="' + cls + '" data-opt="' + i + '">' +
+          '<label class="' + cls + '" data-opt="' + i + '" style="width:' + optWidth + '">' +
             '<input type="' + (multi ? 'checkbox' : 'radio') + '" name="q_' + esc(q._key) + '" value="' + key + '" data-pick="1" data-q="' + esc(q._key) + '" data-key="' + key + '"' + (selected ? ' checked' : '') + ((showResult || !gradable) ? ' disabled' : '') + '>' +
             '<span class="opt-key">' + key + '</span>' +
             '<span class="opt-body">' + bodyHtml + '</span>' +
@@ -729,23 +731,30 @@
         '<span class="muted">' + (q.type === 'multi' ? '选好后点击批改，提交后不可修改' : '填写后点击批改，提交后不可修改') + '</span>' +
       '</div>';
     }
-    const statusHtml = questionStatusHtml(q, st, done);
+    let resultBox = '';
+    if (showResult && gradable) {
+      const r = calcQuestion(q, st);
+      const verdict = r.correct ? '答案正确' : (!r.answered ? '未作答' : (r.got > 0 ? '部分正确' : '答案错误'));
+      const vcls = r.correct ? 'right' : (r.got > 0 ? 'partial' : 'wrong');
+      resultBox = '<div class="q-result-box">' +
+        '<div class="q-result-row"><span class="q-result-label">评测结果</span><span class="q-result-value ' + vcls + '">' + verdict + '</span></div>' +
+        '<div class="q-result-row"><span class="q-result-label">得分</span><span class="q-result-value">' + fmtNum(r.got) + ' 分</span></div>' +
+      '</div>';
+    }
     const explain = explainPanelHtml(q, st, done);
     const sourceTag = q.source_set ? '<span class="q-source">' + esc(q.source_kind || '') + (q.source_kind ? ' · ' : '') + esc(q.source_set) + '</span>' : '';
-    const titleTag = q.title ? '<span class="q-title">' + esc(q.title) + '</span>' : '';
-    const headRight = '';
+    const metaHtml = '<span class="q-meta">' + (q.author ? '<span>作者 ' + esc(q.author) + '</span>' : '') + '<span>单位 浙江大学</span></span>';
     const autoShowExplain = !done && gradable && instant && !!st.instant[q._key];
     return '<article class="question-card ' + (q._gradable ? '' : 'ungraded') + '" data-qid="' + esc(q._key) + '" data-index="' + idx + '">' +
       '<div class="q-head">' +
-        '<span class="q-label">' + esc(q.label || (idx + 1)) + '</span>' +
+        '<button type="button" class="q-label" tabindex="-1">' + esc(q.label || (idx + 1)) + '</button>' +
         (q.score != null ? '<span class="q-score">分数 ' + fmtNum(q.score) + '</span>' : '') +
-        titleTag + headRight +
+        sourceTag +
         '<span class="spacer"></span>' +
-        (q.source_set ? sourceTag : '<span class="q-unit">单位 浙江大学</span>') +
-        '<span class="q-status-slot">' + statusHtml + '</span>' +
+        metaHtml +
       '</div>' +
       '<div class="q-stem rendered-markdown">' + (q.stem_html || '<p></p>') + '</div>' +
-      optsHtml + extra +
+      optsHtml + extra + resultBox +
       '<div class="q-foot">' +
         '<button type="button" class="link-btn" data-action="explain-toggle">' + (autoShowExplain ? '收起解析' : '查看解析') + '</button>' +
         (q.answer_source === 'reference' ? '<span class="muted" style="font-size:11.5px">参考答案由题目推导整理</span>' : '') +
