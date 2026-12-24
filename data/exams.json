@@ -4123,6 +4123,838 @@
   ]
  },
  {
+  "id": "final-2025-26",
+  "year": "2025-26",
+  "term": "秋冬",
+  "kind": "final",
+  "label": "2025–26 秋冬 期末",
+  "class_name": "",
+  "source": "用户提供 PDF：azffhmsd.pdf（2025-2026 Final）",
+  "note": "判断 13 × 2 分 + 单选 20 × 3 分 + 程序填空 6 分 + 代码补全 8 分，共 100 分；答案与解析由参考推导整理，代码补全附参考实现；图示已从原 PDF 矢量页面裁剪。",
+  "questions": [
+   {
+    "id": "final-2025-26-q1",
+    "type": "tf",
+    "label": "1-1",
+    "title": "",
+    "score": 2.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "真。L 是 NP-complete，因此任何 NP 语言（包括 SAT）都可在多项式时间内归约到 L，即 SAT ≤p L。",
+    "answer_source": "reference",
+    "stem_html": "<p>Recall that SAT is a NP-complete problem. We have that <span class=\"math-inline\">\\(\\text{SAT} \\le_p L\\)</span> for any NP-complete problem <span class=\"math-inline\">\\(L\\)</span>.</p>",
+    "options_html": [
+     "<span>T</span>",
+     "<span>F</span>"
+    ],
+    "options_plain": [
+     "T",
+     "F"
+    ],
+    "answer": "T"
+   },
+   {
+    "id": "final-2025-26-q2",
+    "type": "tf",
+    "label": "1-2",
+    "title": "",
+    "score": 2.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "真。工作 W 是总操作数，span T 是最长依赖路径上的操作数；关键路径只是全部工作的一部分，因此恒有 T(n) ≤W(n)。",
+    "answer_source": "reference",
+    "stem_html": "<p>For any parallel algorithm, we always have <span class=\"math-inline\">\\(T(n) \\le W(n)\\)</span>.</p>",
+    "options_html": [
+     "<span>T</span>",
+     "<span>F</span>"
+    ],
+    "options_plain": [
+     "T",
+     "F"
+    ],
+    "answer": "T"
+   },
+   {
+    "id": "final-2025-26-q3",
+    "type": "tf",
+    "label": "1-3",
+    "title": "",
+    "score": 2.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "假。splay 树的访问引理对任意初始树都成立：初始只有一个 10 个结点的树只带来常数级势能偏移，之后每次访问的均摊代价仍为 O(log n)，并不要求从空树开始。",
+    "answer_source": "reference",
+    "stem_html": "<p>Recall that in the amortized analysis of splay tree, we assume that we start with an empty tree and derive an amortized cost of <span class=\"math-inline\">\\(O(\\log n)\\)</span> for its operations. If we start with a tree with 10 nodes, then it may not be possible to obtain an amortized cost of <span class=\"math-inline\">\\(O(\\log n)\\)</span> for the same operations.</p>",
+    "options_html": [
+     "<span>T</span>",
+     "<span>F</span>"
+    ],
+    "options_plain": [
+     "T",
+     "F"
+    ],
+    "answer": "F"
+   },
+   {
+    "id": "final-2025-26-q4",
+    "type": "tf",
+    "label": "1-4",
+    "title": "",
+    "score": 2.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "真。疾病筛查更重视召回率（避免漏诊严重感染病例），宁可出现一些误报，也要尽量不漏掉真正的患者。",
+    "answer_source": "reference",
+    "stem_html": "<p>For an algorithm that determines whether a patient has a serious infectious disease, we place greater importance on achieving a high recall value compared to its precision.</p>",
+    "options_html": [
+     "<span>T</span>",
+     "<span>F</span>"
+    ],
+    "options_plain": [
+     "T",
+     "F"
+    ],
+    "answer": "T"
+   },
+   {
+    "id": "final-2025-26-q5",
+    "type": "tf",
+    "label": "1-5",
+    "title": "",
+    "score": 2.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "真。跳表的查找、插入和删除的期望时间均为 O(log n)，其中 n 为当前表中的结点数。",
+    "answer_source": "reference",
+    "stem_html": "<p>Skip list supports both searching and insertion in <span class=\"math-inline\">\\(O(\\log n)\\)</span> expected time, where <span class=\"math-inline\">\\(n\\)</span> is the total number of nodes in the list.</p>",
+    "options_html": [
+     "<span>T</span>",
+     "<span>F</span>"
+    ],
+    "options_plain": [
+     "T",
+     "F"
+    ],
+    "answer": "T"
+   },
+   {
+    "id": "final-2025-26-q6",
+    "type": "tf",
+    "label": "1-6",
+    "title": "",
+    "score": 2.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "假。有向最大割的局部最优不一定达到全局最优的一半。反例：两个点 u→ v，权为 1；若当前划分把 u 放在 B、v 放在 A，则割权为 0。移动任一点都不能改进，因此这是局部最优，但全局最优为 1。",
+    "answer_source": "reference",
+    "stem_html": "<p>In the max directed cut problem, we are given a directed edge-weighted graph <span class=\"math-inline\">\\(G=(V,E)\\)</span>, and the goal is to find a subset <span class=\"math-inline\">\\(S\\in V\\)</span> that maximize the weight of the directed edge leaving <span class=\"math-inline\">\\(S\\)</span>. We apply a similar local search algorithm as the one for MAX CUT problem, i.e., given a cut <span class=\"math-inline\">\\((A,B)\\)</span>, move one node from <span class=\"math-inline\">\\(A\\)</span> to <span class=\"math-inline\">\\(B\\)</span>, or one from <span class=\"math-inline\">\\(B\\)</span> to <span class=\"math-inline\">\\(A\\)</span> if it improves the solution. Then if the partition <span class=\"math-inline\">\\(S\\)</span> is a local optimum solution, its total weight is at least half of the global optimal value.</p>",
+    "options_html": [
+     "<span>T</span>",
+     "<span>F</span>"
+    ],
+    "options_plain": [
+     "T",
+     "F"
+    ],
+    "answer": "F"
+   },
+   {
+    "id": "final-2025-26-q7",
+    "type": "tf",
+    "label": "1-7",
+    "title": "",
+    "score": 2.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "假。反例：箱子容量 7，物品为 {3,3,2,2,2,2}。FFD 按降序 3,3,2,2,2,2 需要 3 个箱子：(3,3),(2,2,2),(2)；如果 NF 的输入顺序为 2,2,3,2,2,3，则只需 2 个箱子：(2,2,3),(2,2,3)。所以 FFD 可能比 NF 用更多箱子。",
+    "answer_source": "reference",
+    "stem_html": "<p>For every bin packing instance, FFD (First-Fit Decreasing) never performs worse than NF (Next-Fit) in terms of the number of bins used.</p>",
+    "options_html": [
+     "<span>T</span>",
+     "<span>F</span>"
+    ],
+    "options_plain": [
+     "T",
+     "F"
+    ],
+    "answer": "F"
+   },
+   {
+    "id": "final-2025-26-q8",
+    "type": "tf",
+    "label": "1-8",
+    "title": "",
+    "score": 2.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "假。即使生成的是完美二叉树，总结点数为 2^k-1 时叶子数为 2^{k-1}，而不是 2^k-1；此外按顺序插入左式堆也不保证一定得到完美平衡树。",
+    "answer_source": "reference",
+    "stem_html": "<p>If keys <span class=\"math-inline\">\\(1\\)</span> to <span class=\"math-inline\">\\(2^k-1\\)</span> are inserted in order into an initially empty leftist heap, then a perfectly balanced tree would be generated, which means that: 1) there are <span class=\"math-inline\">\\(2^k-1\\)</span> leaves in the generated tree; 2) all leaves are at the same depth.</p>",
+    "options_html": [
+     "<span>T</span>",
+     "<span>F</span>"
+    ],
+    "options_plain": [
+     "T",
+     "F"
+    ],
+    "answer": "F"
+   },
+   {
+    "id": "final-2025-26-q9",
+    "type": "tf",
+    "label": "1-9",
+    "title": "",
+    "score": 2.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "假。3 带 2 路多相归并的理想初始段数服从斐波那契数对；33 个实际段应补 1 个虚段凑成 13+21=34，即使用 (13,21)（其中一个是 dummy run）才是更优的初始分布，而不是 (13,20)。",
+    "answer_source": "reference",
+    "stem_html": "<p>Considering the polyphase merge technique in external sorting, to merge 33 runs using 3 tapes for a 2-way merge, if dummy run can be used for run construction, the initial run distribution <span class=\"math-inline\">\\((13,20)\\)</span> is better than <span class=\"math-inline\">\\((13,21)\\)</span>.</p>",
+    "options_html": [
+     "<span>T</span>",
+     "<span>F</span>"
+    ],
+    "options_plain": [
+     "T",
+     "F"
+    ],
+    "answer": "F"
+   },
+   {
+    "id": "final-2025-26-q10",
+    "type": "tf",
+    "label": "1-10",
+    "title": "",
+    "score": 2.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "真。AVL 树始终维持平衡条件，高度上界为约 1.44log N，即 O(log N)，与插入顺序无关。",
+    "answer_source": "reference",
+    "stem_html": "<p>After inserting <span class=\"math-inline\">\\(1,2,\\ldots,N\\)</span> into an empty AVL Tree in increasing order, the final height of the tree is <span class=\"math-inline\">\\(O(\\log N)\\)</span>.</p>",
+    "options_html": [
+     "<span>T</span>",
+     "<span>F</span>"
+    ],
+    "options_plain": [
+     "T",
+     "F"
+    ],
+    "answer": "T"
+   },
+   {
+    "id": "final-2025-26-q11",
+    "type": "tf",
+    "label": "1-11",
+    "title": "",
+    "score": 2.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "真。B+ 树内部结点用各子树（除第一棵外）的最小关键字作为分隔键，k 个孩子对应 k-1 个这样的键。",
+    "answer_source": "reference",
+    "stem_html": "<p>In a B+ Tree, an internal node with <span class=\"math-inline\">\\(k\\)</span> children stores <span class=\"math-inline\">\\(k-1\\)</span> smallest key values in the subtrees except the first one.</p>",
+    "options_html": [
+     "<span>T</span>",
+     "<span>F</span>"
+    ],
+    "options_plain": [
+     "T",
+     "F"
+    ],
+    "answer": "T"
+   },
+   {
+    "id": "final-2025-26-q12",
+    "type": "tf",
+    "label": "1-12",
+    "title": "",
+    "score": 2.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "真。物品重量都相同时，按价值从高到低依次选取即可得到固定重量限制下的最大总价值（交换论证）。",
+    "answer_source": "reference",
+    "stem_html": "<p>There is a greedy algorithm that guarantees an optimal solution for the Knapsack problem where all items have the same weight.</p>",
+    "options_html": [
+     "<span>T</span>",
+     "<span>F</span>"
+    ],
+    "options_plain": [
+     "T",
+     "F"
+    ],
+    "answer": "T"
+   },
+   {
+    "id": "final-2025-26-q13",
+    "type": "tf",
+    "label": "1-13",
+    "title": "",
+    "score": 2.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "真。分治最近点对算法在合并阶段检查分隔线两侧宽度为当前最小距离 δ 的条带，能在 O(n) 时间内找到最近的 cross pair。",
+    "answer_source": "reference",
+    "stem_html": "<p>Consider the divide-and-conquer algorithm for the closest pair problem. In the divide step, the algorithm divides the plane into left and right planes so that each of them contains roughly half of the points. We say a pair of points is</p>\n<ul>\n<li>a left pair if both points belong to the left plane;</li>\n<li>a right pair if both points belong to the right plane;</li>\n<li>a cross pair if one point belongs to the left plane and the other belongs to the right plane.</li>\n</ul>\n<p>In the conquer step, the algorithm finds the closest left pair and closest right pair recursively.</p>\n<p>Is it true that the algorithm is able to find the closest cross pair in the merge step?</p>",
+    "options_html": [
+     "<span>T</span>",
+     "<span>F</span>"
+    ],
+    "options_plain": [
+     "T",
+     "F"
+    ],
+    "answer": "T"
+   },
+   {
+    "id": "final-2025-26-q14",
+    "type": "mc",
+    "label": "2-1",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 B（1 个）。只有第一条必真：P 在多项式归约下封闭，B∈ P 且 A≤p B 推出 A∈ P。第二条不成立，B 不可判定并不妨碍 A 可判定（如 A=∅ 可归约到任何 B）。第三条也不成立，A≤p B 且 B 为 NP-complete 只能推出 A∈ NP，不能推出 A 是 NP-hard（例如 A 可取 P 中的简单问题）。",
+    "answer_source": "reference",
+    "stem_html": "<p>Let <span class=\"math-inline\">\\(A\\)</span> and <span class=\"math-inline\">\\(B\\)</span> be two decision problems (or equivalently, languages). Suppose that <span class=\"math-inline\">\\(A \\le_p B\\)</span>. How many of the following statements must be true?</p>\n<ul>\n<li>If <span class=\"math-inline\">\\(B\\in P\\)</span>, then <span class=\"math-inline\">\\(A\\in P\\)</span></li>\n<li>If <span class=\"math-inline\">\\(B\\)</span> is undecidable, then <span class=\"math-inline\">\\(A\\)</span> is also undecidable</li>\n<li>If <span class=\"math-inline\">\\(B\\)</span> is NP-complete, then <span class=\"math-inline\">\\(A\\)</span> is NP-complete</li>\n</ul>",
+    "options_html": [
+     "<p>0</p>",
+     "<p>1</p>",
+     "<p>2</p>",
+     "<p>3</p>"
+    ],
+    "options_plain": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    "answer": "B"
+   },
+   {
+    "id": "final-2025-26-q15",
+    "type": "mc",
+    "label": "2-2",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 D。树形并行求和的 work 为 Θ(n)、span 为 Θ(log n)。因此 W(n)=Θ(n)+2W(n/2)=O(nlog n)，T(n)=Θ(log n)+T(n/2)=O(log² n)（递归树共 log n 层，每层 span 为当前规模的 log，求和为 Θ(log² n)）。",
+    "answer_source": "reference",
+    "stem_html": "<p>Consider the following parallel algorithm <code>strange</code>.</p>\n<pre><code class=\"language-text\">strange(a_1, ..., a_n):\n1. if n &lt;= 2026\n2.   return\n3. s = sum(a_1, ..., a_n)\n4. do the following two lines in parallel:\n5.   left = strange(a_1, ..., a_floor(n/2))\n6.   right = strange(a_floor(n/2)+1, ..., a_n)\n7. return s + left + right\n</code></pre>\n<p>The <code>sum</code> function in line 3 refers to the parallel algorithm that computes the sum of <span class=\"math-inline\">\\(n\\)</span> numbers in a tree-like manner. Which of the following is correct about <code>strange</code>? (You may assume that <span class=\"math-inline\">\\(n\\)</span> is a power of 2.)</p>",
+    "options_html": [
+     "<p><span class=\"math-inline\">\\(T(n)=O(n)\\)</span> and <span class=\"math-inline\">\\(W(n)=O(n)\\)</span></p>",
+     "<p><span class=\"math-inline\">\\(T(n)=O(\\log^2 n)\\)</span> and <span class=\"math-inline\">\\(W(n)=O(n)\\)</span></p>",
+     "<p><span class=\"math-inline\">\\(T(n)=O(n)\\)</span> and <span class=\"math-inline\">\\(W(n)=O(n\\log n)\\)</span></p>",
+     "<p><span class=\"math-inline\">\\(T(n)=O(\\log^2 n)\\)</span> and <span class=\"math-inline\">\\(W(n)=O(n\\log n)\\)</span></p>"
+    ],
+    "options_plain": [
+     "$T(n)=O(n)$ and $W(n)=O(n)$",
+     "$T(n)=O(\\log^2 n)$ and $W(n)=O(n)$",
+     "$T(n)=O(n)$ and $W(n)=O(n\\log n)$",
+     "$T(n)=O(\\log^2 n)$ and $W(n)=O(n\\log n)$"
+    ],
+    "answer": "D"
+   },
+   {
+    "id": "final-2025-26-q16",
+    "type": "mc",
+    "label": "2-3",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 B（2 个）。设一次加一操作翻转了 t 个末尾的 1，并把下一个 0 变为 1（全 1 溢出时另算），实际操作代价 c=t+1，有 Δn_1=1-t、Δn_0=t-1。取 Φ=n_1 时均摊代价为 c+Δn_1=2；取 Φ=(n_1-n_0)/2+4k 时均摊代价同样为 2；全 1 溢出时二者均摊代价为 0，且势能保持非负。Φ=n_0 的均摊代价为 2t，Φ=n_0+n_1=k 的势能不变，Φ=(n_0-n_1)/2+4k 的均摊代价也为 2t，都不是 O(1)。故可用的有 2 个。",
+    "answer_source": "reference",
+    "stem_html": "<p>We have a binary counter of <span class=\"math-inline\">\\(k\\)</span> bits. Each time we conduct an increment on the counter (that is, <span class=\"math-inline\">\\(x \\leftarrow (x+1) \\bmod 2^k\\)</span>), the cost of the increment is the number of bits we need to flip. For example, if <span class=\"math-inline\">\\(k=3\\)</span> and we increment <span class=\"math-inline\">\\(x=010\\)</span>, we will have <span class=\"math-inline\">\\(x=011\\)</span> after increment. It costs 1 because only 1 bit is flipped. If we conduct the increment again, we will have <span class=\"math-inline\">\\(x=100\\)</span>. This increment costs 3 because 3 bits are flipped. It is easy to see that the worst-case cost is <span class=\"math-inline\">\\(\\Theta(k)\\)</span>. Now we want to show that the amortized cost is <span class=\"math-inline\">\\(O(1)\\)</span>. How many of the following potential functions can be used? (<span class=\"math-inline\">\\(n_0\\)</span> and <span class=\"math-inline\">\\(n_1\\)</span> denote the number of 0's and 1's in the binary counter, respectively.)</p>\n<ul>\n<li><span class=\"math-inline\">\\(\\Phi = n_0\\)</span></li>\n<li><span class=\"math-inline\">\\(\\Phi = n_1\\)</span></li>\n<li><span class=\"math-inline\">\\(\\Phi = n_0+n_1\\)</span></li>\n<li><span class=\"math-inline\">\\(\\Phi = \\frac{n_1-n_0}{2}+4k\\)</span></li>\n<li><span class=\"math-inline\">\\(\\Phi = \\frac{n_0-n_1}{2}+4k\\)</span></li>\n</ul>",
+    "options_html": [
+     "<p>1</p>",
+     "<p>2</p>",
+     "<p>3</p>",
+     "<p>4</p>"
+    ],
+    "options_plain": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "answer": "B"
+   },
+   {
+    "id": "final-2025-26-q17",
+    "type": "mc",
+    "label": "2-4",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 C（3 个）。操作次数为 M，结构规模不超过 M，每次均摊 O(log n)≤O(log M)，故总均摊代价 O(Mlog M)，从而最坏情况下总实际代价也为 O(Mlog M)（势能非负），第一条真；当结构规模始终为常数（如反复插入删除）时总代价可为 O(M)，第二条真；显然可有实际代价 O(1) 的操作，第三条真。第四条假：势能在 M 次操作中最多累积 O(Mlog M)，单次实际代价不超过“均摊代价 + 操作前势能”，最多为 O(Mlog M)，不可能达到 Θ(M²)。",
+    "answer_source": "reference",
+    "stem_html": "<p>Suppose that we have a data structure whose insertion and deletion have an amortized cost of <span class=\"math-inline\">\\(O(\\log n)\\)</span>. If we start with an empty structure, and perform a sequence of <span class=\"math-inline\">\\(M\\)</span> operations, how many of the following statements are true?</p>\n<ul>\n<li>The total cost is <span class=\"math-inline\">\\(O(M\\log M)\\)</span> even in the worst case</li>\n<li>It is possible that the total cost is <span class=\"math-inline\">\\(O(M)\\)</span></li>\n<li>Some of these <span class=\"math-inline\">\\(M\\)</span> operations may have an actual cost of <span class=\"math-inline\">\\(O(1)\\)</span></li>\n<li>Some of these <span class=\"math-inline\">\\(M\\)</span> operations may have an actual cost of <span class=\"math-inline\">\\(\\Theta(M^2)\\)</span></li>\n</ul>",
+    "options_html": [
+     "<p>1</p>",
+     "<p>2</p>",
+     "<p>3</p>",
+     "<p>4</p>"
+    ],
+    "options_plain": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "answer": "C"
+   },
+   {
+    "id": "final-2025-26-q18",
+    "type": "mc",
+    "label": "2-5",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 A。文档 2 中也出现了 every（He(1) drinks(2) strong(3) coffee(4) every(5) morning(6) at(7) home(8)），所以 every 的倒排索引应为 <2;(2;5),(3;8)>，不是 <1;(3;8)>。B 的 museum 在文档 4 第 5 个词；C 的 the 在文档 1 第 1、7 个词、文档 3 第 6 个词、文档 4 第 4 个词；D 的 we 在文档 4 第 1、7 个词，均正确。",
+    "answer_source": "reference",
+    "stem_html": "<p>For the following documents, build an inverted index in the format of <code>(frequency, (document, position))</code>. Which of the following indices is <strong>incorrect</strong>?</p>\n<table>\n<thead>\n<tr>\n<th>doc</th>\n<th>Text</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>The little cat is sleeping on the warm sofa.</td>\n</tr>\n<tr>\n<td>2</td>\n<td>He drinks strong coffee every morning at home.</td>\n</tr>\n<tr>\n<td>3</td>\n<td>Birds are singing loud in the garden every day.</td>\n</tr>\n<tr>\n<td>4</td>\n<td>We will visit the museum if we have time tomorrow.</td>\n</tr>\n</tbody>\n</table>",
+    "options_html": [
+     "<p>every: <code>&lt;1;(3;8)&gt;</code></p>",
+     "<p>museum: <code>&lt;1;(4;5)&gt;</code></p>",
+     "<p>the: <code>&lt;4;(1;1),(1;7),(3;6),(4;4)&gt;</code></p>",
+     "<p>we: <code>&lt;2;(4;1),(4;7)&gt;</code></p>"
+    ],
+    "options_plain": [
+     "every: `<1;(3;8)>`",
+     "museum: `<1;(4;5)>`",
+     "the: `<4;(1;1),(1;7),(3;6),(4;4)>`",
+     "we: `<2;(4;1),(4;7)>`"
+    ],
+    "answer": "A"
+   },
+   {
+    "id": "final-2025-26-q19",
+    "type": "mc",
+    "label": "2-6",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 B。只有插入操作时，二项队列相当于二进制计数器进位，单次插入最坏 O(log n)，但均摊代价是 O(1)（准确说 Θ(1)），不是 Θ(log n)。A、C、D 均正确。",
+    "answer_source": "reference",
+    "stem_html": "<p>Which of the following statements about Binomial Queue is <strong>incorrect</strong>?</p>",
+    "options_html": [
+     "<p>The merge operation of two binomial queues has a time complexity of <span class=\"math-inline\">\\(\\Theta(\\log n)\\)</span>, which is more efficient than the <span class=\"math-inline\">\\(\\Theta(n)\\)</span> merge of a traditional binary heap.</p>",
+     "<p>If we start with an empty binomial queue and perform insertions only, then insertion has an amortized cost of <span class=\"math-inline\">\\(\\Theta(\\log n)\\)</span>.</p>",
+     "<p>Finding the minimum element in a binomial queue requires checking the roots of all trees, with a time complexity of <span class=\"math-inline\">\\(\\Theta(\\log n)\\)</span>, but this can be optimized to <span class=\"math-inline\">\\(\\Theta(1)\\)</span> by maintaining a pointer to the minimum root.</p>",
+     "<p>The storage structure of a binomial queue is a forest of binomial trees, and any two trees in the forest have distinct sizes.</p>"
+    ],
+    "options_plain": [
+     "The merge operation of two binomial queues has a time complexity of $\\Theta(\\log n)$, which is more efficient than the $\\Theta(n)$ merge of a traditio",
+     "If we start with an empty binomial queue and perform insertions only, then insertion has an amortized cost of $\\Theta(\\log n)$.",
+     "Finding the minimum element in a binomial queue requires checking the roots of all trees, with a time complexity of $\\Theta(\\log n)$, but this can be ",
+     "The storage structure of a binomial queue is a forest of binomial trees, and any two trees in the forest have distinct sizes."
+    ],
+    "answer": "B"
+   },
+   {
+    "id": "final-2025-26-q20",
+    "type": "mc",
+    "label": "2-7",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 B（6 次）。各队列对应的二项树棵数为二进制中 1 的个数：6=110_2（2 棵）、15=1111_2（4 棵）、18=10010_2（2 棵）、22=10110_2（3 棵），初始共 2+4+2+3=11 棵。总规模 6+15+18+22=61=111101_2，最终森林有 5 棵树。每次合并两棵同阶 B_i 树会使树的总数减少 1，因此所需合并次数恒为 11-5=6，与合并顺序无关。",
+    "answer_source": "reference",
+    "stem_html": "<p>When merging four binomial queues of sizes 6, 15, 18, and 22, how many merge operations between two individual <span class=\"math-inline\">\\(B_i\\)</span> trees are required?</p>",
+    "options_html": [
+     "<p>5</p>",
+     "<p>6</p>",
+     "<p>7</p>",
+     "<p>It depends on the order of merging</p>"
+    ],
+    "options_plain": [
+     "5",
+     "6",
+     "7",
+     "It depends on the order of merging"
+    ],
+    "answer": "B"
+   },
+   {
+    "id": "final-2025-26-q21",
+    "type": "mc",
+    "label": "2-8",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 B。一趟从左到右扫描时，位置 i 上在比较前保存的是前 i 个原始元素的最大值；当且仅当原排列第 i+1 个元素不是前 i+1 个元素中的新最大值时发生一次交换。因此交换次数 (n-1)-（位置 2,…,n 成为新前缀最大值的次数）。在随机排列中，第 k 个位置成为前 k 个元素最大值的概率为 1/k，期望新最大值次数为 Σ_{k=2}^n 1/k=H_n-1。故期望交换次数为 (n-1)-(H_n-1)=n-H_n。",
+    "answer_source": "reference",
+    "stem_html": "<p>Let <code>BubbleSortOnePass</code> be the bubble sort algorithm to sort <span class=\"math-inline\">\\(n\\)</span> elements <span class=\"math-inline\">\\(A[1],\\ldots,A[n]\\)</span>, which compares each array location with its successor, and swapping the elements if they are out of order, (the original bubble sort algorithm will repeats this loop until the array is sorted), but here we just do it once as listed in <code>BubbleSortOnePass(A, n)</code>.</p>\n<pre><code class=\"language-text\">BubbleSortOnePass(A, n)\nfor i = 1 to n - 1 do\n  if A[i] &gt; A[i + 1] then\n    Swap A[i] and A[i + 1]\n</code></pre>\n<p>Suppose that <code>BubbleSortOnePass</code> starts out as a uniform random permutation of distinct elements in <span class=\"math-inline\">\\(A\\)</span>. As a function of <span class=\"math-inline\">\\(n\\)</span>, what is the exact expected number of swaps performed by Algorithm <code>BubbleSortOnePass</code>? Let <span class=\"math-inline\">\\(H_n=\\sum_{i=1}^{n}\\frac{1}{i}\\)</span> be the <span class=\"math-inline\">\\(n\\)</span>-th harmonic number.</p>",
+    "options_html": [
+     "<p><span class=\"math-inline\">\\(n/2\\)</span></p>",
+     "<p><span class=\"math-inline\">\\(n-H_n\\)</span></p>",
+     "<p><span class=\"math-inline\">\\(H_n\\)</span></p>",
+     "<p><span class=\"math-inline\">\\(\\log_2 n\\)</span></p>"
+    ],
+    "options_plain": [
+     "$n/2$",
+     "$n-H_n$",
+     "$H_n$",
+     "$\\log_2 n$"
+    ],
+    "answer": "B"
+   },
+   {
+    "id": "final-2025-26-q22",
+    "type": "mc",
+    "label": "2-9",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 B。图是 K_{2n,2n}，共 4n² 条单位权边；全局最优是沿原二分 (A∪ B, C∪ D) 切开，值为 4n²。选项 B 的划分 (A∪ C, B∪ D) 中，被切开的边是 A–D（n² 条）与 B–C（n² 条），总权 2n²=4n²/2。把任意一个顶点移到另一边，会失去原方向的 n 条割边同时新增反方向的 n 条割边，割值变化为 0，因此没有单点改进移动，是局部最优。选项 C 的割值也是 2n²，但把 B 中一个顶点移到 A 可新增 2n 条割边，不是局部最优；选项 A 是全局最优（值为 4n²）。",
+    "answer_source": "reference",
+    "stem_html": "<p>In the MAX-Cut Problem, we are given an undirected graph <span class=\"math-inline\">\\(G=(V,E)\\)</span>, with a positive integer weight on each edge <span class=\"math-inline\">\\(e\\)</span>. For a partition <span class=\"math-inline\">\\((A,B)\\)</span> of the vertex set, we use <span class=\"math-inline\">\\(w(A,B)\\)</span> to denote the total weight of edges with one end in <span class=\"math-inline\">\\(A\\)</span> and the other in <span class=\"math-inline\">\\(B\\)</span>, and our goal is to find a partition <span class=\"math-inline\">\\((A,B)\\)</span> of the vertex set so that <span class=\"math-inline\">\\(w(A,B)\\)</span> is maximized.</p>\n<p>In a complete bipartite graph, the vertices can be partitioned into two subsets <span class=\"math-inline\">\\(V_1\\)</span> and <span class=\"math-inline\">\\(V_2\\)</span> such that no edge has both endpoints in the same subset, and every possible edge that could connect vertices in different subsets is part of the graph.</p>\n<p><img class=\"q-img\" src=\"assets/exam/final-2025-26-2-9.png\" alt=\"Complete bipartite graph with bipartition (A∪B, C∪D)\" loading=\"lazy\"></p>\n<p>Consider the complete bipartite graph with unit weight shown in the above figure, <span class=\"math-inline\">\\(G=(V,E)\\)</span> with bipartition <span class=\"math-inline\">\\((A\\cup B, C\\cup D)\\)</span>, where <span class=\"math-inline\">\\(|A|=|B|=|C|=|D|=n\\)</span>, then which of the following partition is a local optimum solution and it achieves exactly the half value of the global optimal solution?</p>",
+    "options_html": [
+     "<p><span class=\"math-inline\">\\((A\\cup B, C\\cup D)\\)</span></p>",
+     "<p><span class=\"math-inline\">\\((A\\cup C, B\\cup D)\\)</span></p>",
+     "<p><span class=\"math-inline\">\\((A, B\\cup C\\cup D)\\)</span></p>",
+     "<p>Does not exist</p>"
+    ],
+    "options_plain": [
+     "$(A\\cup B, C\\cup D)$",
+     "$(A\\cup C, B\\cup D)$",
+     "$(A, B\\cup C\\cup D)$",
+     "Does not exist"
+    ],
+    "answer": "B"
+   },
+   {
+    "id": "final-2025-26-q23",
+    "type": "mc",
+    "label": "2-10",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 A。(a) 按最早开始时间贪心可以任意差：一个开始最早且覆盖整个时间段的超长活动会先被选中，从而排斥掉其内部 n-1 个互不相交的短活动，只选到 1 个而 OPT 为 n-1，近似比无界，是最差。(b) 按最晚开始时间贪心是反向时间轴上的最早结束时间贪心，用交换论证可证其最优（近似比为 1），所以是最好的。",
+    "answer_source": "reference",
+    "stem_html": "<p>In the activity selection problem, given a number of activities, each of which has a fixed time interval, one aims to arrange as many activities as possible so that the activities are mutually compatible. A natural approach is to consider the activities one by one in some specific priority order, and select the current activity if it does not conflict with the activities that are already chosen. Clearly, the order matters. Among the following four priority orders, which one is the worst and which one is the best, in terms of the approximation ratio?</p>\n<p>(a) The earliest starting time</p>\n<p>(b) The latest starting time</p>\n<p>(c) The shortest activity length</p>\n<p>(d) The one with the fewest conflicts with the remaining activities</p>",
+    "options_html": [
+     "<p>(a) is the worst and (b) is the best</p>",
+     "<p>(b) is the worst and (c) is the best</p>",
+     "<p>(c) is the worst and (d) is the best</p>",
+     "<p>(d) is the worst and (a) is the best</p>"
+    ],
+    "options_plain": [
+     "(a) is the worst and (b) is the best",
+     "(b) is the worst and (c) is the best",
+     "(c) is the worst and (d) is the best",
+     "(d) is the worst and (a) is the best"
+    ],
+    "answer": "A"
+   },
+   {
+    "id": "final-2025-26-q24",
+    "type": "mc",
+    "label": "2-11",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 B。把 0-1 背包的 FPTAS 依次用于第一个背包、再把剩余物品用于第二个背包，并不能保证 (1-ε) 近似。反例：两个背包容量均为 9，物品为 (3,28),(1,17),(6,14),(1,3),(6,3)（前为大小、后为价值）。单背包精确最优取 (3,28),(1,17),(1,3)，价值 48，但剩下的两个大小为 6 的物品无法同时放进第二个背包，只能再取一个价值 14，总共 62；而真正最优划分可取 (3,28),(6,14) 与 (1,17),(1,3),(6,3)，总价值 65。A 正确（2 个背包的 0-1 装箱/划分问题是 NP-hard）；C 的正确性来自按价值密度贪心对 2 个背包的 2 近似界；D 正确，分数背包按密度填满两个背包总容量即最优。",
+    "answer_source": "reference",
+    "stem_html": "<p>We already know that the 0-1 knapsack problem admits an FPTAS, denoted by <span class=\"math-inline\">\\(A^*\\)</span>. Now consider the 2-knapsack problem. Given two identical knapsacks and a few items, each with a size and a value, the goal is to pack the items into the two knapsacks so that the total value is maximized subject to the capacity constraint. Like the single knapsack problem, we can select the items one by one greedily in non-increasing order of value-to-size ratio until no item can be packed into any of the knapsacks. In packing items, the greedy algorithm chooses the second knapsack only when the first one does not have enough space. Which of the following statements is <strong>wrong</strong>?</p>",
+    "options_html": [
+     "<p>The 0-1 version of 2-knapsack problem is NP-hard.</p>",
+     "<p>The following algorithm is an FPTAS for the 0-1 version of the 2-knapsack problem: apply <span class=\"math-inline\">\\(A^*\\)</span> to one knapsack, and then apply <span class=\"math-inline\">\\(A^*\\)</span> to the remaining items and the other knapsack.</p>",
+     "<p>The greedy algorithm has an approximation ratio of 2 for the 0-1 version of the 2-knapsack problem.</p>",
+     "<p>The greedy algorithm is optimal if the items can be packed fractionally.</p>"
+    ],
+    "options_plain": [
+     "The 0-1 version of 2-knapsack problem is NP-hard.",
+     "The following algorithm is an FPTAS for the 0-1 version of the 2-knapsack problem: apply $A^*$ to one knapsack, and then apply $A^*$ to the remaining ",
+     "The greedy algorithm has an approximation ratio of 2 for the 0-1 version of the 2-knapsack problem.",
+     "The greedy algorithm is optimal if the items can be packed fractionally."
+    ],
+    "answer": "B"
+   },
+   {
+    "id": "final-2025-26-q25",
+    "type": "mc",
+    "label": "2-12",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 C（1 个）。第 1 句假：左式堆 merge 的最坏时间是 O(log n)，但斜堆 merge 的最坏时间仍是 O(n)，只有均摊时间是 O(log n)。第 2 句假：左式堆性质是每个结点的左孩子 NPL 不小于右孩子 NPL，而不是左右子树结点数比较（按结点数定义的是 weight-biased leftist tree）。第 3 句真：斜堆不保存 NPL，每次递归返回时无条件交换左右孩子，无需额外空间和判断。",
+    "answer_source": "reference",
+    "stem_html": "<p>How many of the following arguments are TRUE:</p>\n<ol>\n<li>Compared with binary heaps, the leftist and skew heaps improve the worst case time complexity of the merge operation from <span class=\"math-inline\">\\(O(n)\\)</span> to <span class=\"math-inline\">\\(O(\\log n)\\)</span>.</li>\n<li>The leftist heap property is that for every node <span class=\"math-inline\">\\(X\\)</span> in the heap, the subtree rooted at the left child has at least as many nodes as the subtree rooted at the right child (if there is no left/right child, the number of nodes in the corresponding subtree is zero).</li>\n<li>Skew heaps have the advantage that no extra space is required to maintain path lengths and no tests are required to determine when to swap children.</li>\n</ol>",
+    "options_html": [
+     "<p>3</p>",
+     "<p>2</p>",
+     "<p>1</p>",
+     "<p>0</p>"
+    ],
+    "options_plain": [
+     "3",
+     "2",
+     "1",
+     "0"
+    ],
+    "answer": "C"
+   },
+   {
+    "id": "final-2025-26-q26",
+    "type": "mc",
+    "label": "2-13",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 B（2 个）。用容量为 4 的最小堆模拟：第一归并段为 061, 087, 170, 503, 512, 653, 897, 908（8 个元素）；随后冻结的 275, 426, 154, 509 与剩余输入组成第二归并段 154, 275, 426, 509, 612, 677, 703, 765（8 个元素）。因此共生成 2 个段（1 真），两段长度相等（2 假），275 在第二段（3 真），共 2 个正确。",
+    "answer_source": "reference",
+    "stem_html": "<p>Suppose that replacement selection is applied in external sorting to generate longer runs with a priority queue of size 4. Given the sequence of numbers <span class=\"math-inline\">\\(\\{503, 087, 512, 061, 908, 170, 897, 275, 653, 426, 154, 509, 612, 677, 765, 703\\}\\)</span>. How many of the following statements are TRUE?</p>\n<ol>\n<li>Two runs are generated.</li>\n<li>The first run is longer than the second.</li>\n<li>275 is in the second run.</li>\n</ol>",
+    "options_html": [
+     "<p>3</p>",
+     "<p>2</p>",
+     "<p>1</p>",
+     "<p>0</p>"
+    ],
+    "options_plain": [
+     "3",
+     "2",
+     "1",
+     "0"
+    ],
+    "answer": "B"
+   },
+   {
+    "id": "final-2025-26-q27",
+    "type": "mc",
+    "label": "2-14",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 B。按斜堆合并（沿右路径递归合并，回溯时交换左右孩子）：H_1 根 6 与 H_2 根 12 合并后根为 6，其左子树为合并 H_1 的右孩子 16 与 H_2 的结果，右孩子为 20。最终树结构为：根 6 的左孩子 12、右孩子 20；12 的左孩子 14、右孩子 24；14 的左孩子 16、右孩子 74；16 的左孩子 36、右孩子 34；20 的左孩子 42、右孩子 28；24 的左孩子 37、右孩子 48。左路径 6→12→14→16→36 共 5 个结点（A 真）；20 是 6 的孩子而 16 在 12 的子树中，二者不是兄弟（B 假）；24 与 14 同为 12 的孩子（C 真）；逐结点检查 NPL 满足左式堆性质（D 真）。",
+    "answer_source": "reference",
+    "stem_html": "<p><img class=\"q-img\" src=\"assets/exam/final-2025-26-2-14.png\" alt=\"Two skew heaps H1 and H2\" loading=\"lazy\"></p>\n<p>Two skew heaps <span class=\"math-inline\">\\(H_1\\)</span> and <span class=\"math-inline\">\\(H_2\\)</span> are illustrated in the figure. After merging them, which of the following is FALSE?</p>",
+    "options_html": [
+     "<p>The leftist path of the generated tree includes five nodes.</p>",
+     "<p>20 and 16 are siblings.</p>",
+     "<p>24 and 14 are siblings.</p>",
+     "<p>The generated tree satisfies the leftist heap property.</p>"
+    ],
+    "options_plain": [
+     "The leftist path of the generated tree includes five nodes.",
+     "20 and 16 are siblings.",
+     "24 and 14 are siblings.",
+     "The generated tree satisfies the leftist heap property."
+    ],
+    "answer": "B"
+   },
+   {
+    "id": "final-2025-26-q28",
+    "type": "mc",
+    "label": "2-15",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 B（3 次）。插入 3 时在结点 1 发生一次左旋；插入 4 不需要旋转；插入 5 时在结点 3 发生一次左旋；插入 6 时在结点 2 发生一次左旋。共 3 次旋转。",
+    "answer_source": "reference",
+    "stem_html": "<p>What is the total number of rotations while inserting <span class=\"math-inline\">\\(1,2,3,4,5,6\\)</span> into an empty AVL Tree in increasing order?</p>",
+    "options_html": [
+     "<p>2</p>",
+     "<p>3</p>",
+     "<p>4</p>",
+     "<p>5</p>"
+    ],
+    "options_plain": [
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "answer": "B"
+   },
+   {
+    "id": "final-2025-26-q29",
+    "type": "mc",
+    "label": "2-16",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 D（64）。4 阶 B+ 树中每个内部结点最多 4 个孩子、每个叶结点最多存 4 个关键字。根深度 0，叶深度 2：根最多 4 个孩子（深度 1 的 4 个内部结点），每个内部结点再最多 4 个孩子，得到 4×4=16 个叶结点；每个叶结点最多 4 个关键字，因此最多 16×4=64 个关键字。63 是 B 树（非 B+ 树）的干扰项。",
+    "answer_source": "reference",
+    "stem_html": "<p>In a B+ tree of order 4 of height 2 (consider root as depth 0, leaves as depth 2), what is the maximum number of keys?</p>",
+    "options_html": [
+     "<p>8</p>",
+     "<p>10</p>",
+     "<p>63</p>",
+     "<p>64</p>"
+    ],
+    "options_plain": [
+     "8",
+     "10",
+     "63",
+     "64"
+    ],
+    "answer": "D"
+   },
+   {
+    "id": "final-2025-26-q30",
+    "type": "mc",
+    "label": "2-17",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 C（14 不可能）。这棵树是 15 个结点的满二叉树（根 H，第 1 层 D、L，第 2 层 B、F、J、N，叶子 A、C、E、G、I、K、M、O）。根必须为黑，任一红结点的两个孩子必须为黑，且所有根到 NIL 的路径黑高相等。枚举合法着色可得黑结点总数可取 {5,7,8,9,10,11,12,13,15}：15 为全黑；12、13 可通过适当放置红结点并保持各子树黑高相等实现。14 意味着只有一个红结点：该红结点所在分支的黑高会比兄弟路径少 1，而其他位置没有红结点来补偿，无法使所有路径黑高相等，因此 14 不可能。",
+    "answer_source": "reference",
+    "stem_html": "<p>Consider a Red-Black Tree that has the exact structure shown in the figure below. The nodes are uncolored in the diagram, but you must assign colors (Red or Black) to them such that all Red-Black Tree properties are satisfied.</p>\n<p><img class=\"q-img\" src=\"assets/exam/final-2025-26-2-17.png\" alt=\"Red-Black tree shape\" loading=\"lazy\"></p>\n<p>Given this constraint, which of the following numbers cannot be the total number of black nodes in such a tree?</p>",
+    "options_html": [
+     "<p>12</p>",
+     "<p>13</p>",
+     "<p>14</p>",
+     "<p>15</p>"
+    ],
+    "options_plain": [
+     "12",
+     "13",
+     "14",
+     "15"
+    ],
+    "answer": "C"
+   },
+   {
+    "id": "final-2025-26-q31",
+    "type": "mc",
+    "label": "2-18",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 A。由主定理 a=4、b=2，n^{log_b a}=n²；f(n)=n=O(n^{2-ε})，属于情况 1，因此 T(n)=Θ(n²)，最紧界为 O(n²)。",
+    "answer_source": "reference",
+    "stem_html": "<p>What is the tightest solution to the recurrent function: <span class=\"math-inline\">\\(T(n)=4T(\\frac{n}{2})+n\\)</span>?</p>",
+    "options_html": [
+     "<p><span class=\"math-inline\">\\(T(n)=O(n^2)\\)</span></p>",
+     "<p><span class=\"math-inline\">\\(T(n)=O(n)\\)</span></p>",
+     "<p><span class=\"math-inline\">\\(T(n)=O(n\\log n)\\)</span></p>",
+     "<p><span class=\"math-inline\">\\(T(n)=O(n^2\\log n)\\)</span></p>"
+    ],
+    "options_plain": [
+     "$T(n)=O(n^2)$",
+     "$T(n)=O(n)$",
+     "$T(n)=O(n\\log n)$",
+     "$T(n)=O(n^2\\log n)$"
+    ],
+    "answer": "A"
+   },
+   {
+    "id": "final-2025-26-q32",
+    "type": "mc",
+    "label": "2-19",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 A。频率为 1,1,3,3,4,5，总频数为 17。Huffman 合并过程：1+1=2，2+3=5，3+4=7，5+5=10，7+10=17。加权路径长度等于所有合并产生的新结点权值之和：2+5+7+10+17=41，故加权平均码长为 41/17。",
+    "answer_source": "reference",
+    "stem_html": "<p>In a character set <span class=\"math-inline\">\\(S\\)</span> consisting of 6 characters, given their occurrence frequencies being <span class=\"math-inline\">\\(1, 1, 3, 3, 4, 5\\)</span>, the weighted average length of Huffman codes for <span class=\"math-inline\">\\(S\\)</span> is:</p>",
+    "options_html": [
+     "<p><span class=\"math-inline\">\\(\\frac{41}{17}\\)</span></p>",
+     "<p><span class=\"math-inline\">\\(2\\)</span></p>",
+     "<p><span class=\"math-inline\">\\(3\\)</span></p>",
+     "<p><span class=\"math-inline\">\\(\\frac{44}{17}\\)</span></p>"
+    ],
+    "options_plain": [
+     "$\\frac{41}{17}$",
+     "$2$",
+     "$3$",
+     "$\\frac{44}{17}$"
+    ],
+    "answer": "A"
+   },
+   {
+    "id": "final-2025-26-q33",
+    "type": "mc",
+    "label": "2-20",
+    "title": "",
+    "score": 3.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "选 B。Greedy1（按开始时间非增序）等价于在反向时间轴上按最早结束时间贪心：每次选择当前最晚开始的活动，它最多只会与最优解中一个跨过其开始时刻的活动冲突，用交换论证可替换得到最优解，因此 Greedy1 最优。Greedy2 按最短时长贪心不正确，反例：三个区间 J=[0,5.5)、S=[5,6)、K=[5.7,10)，S 最短但先选 S 后会同时与 J、K 冲突，只得到 1 个活动；而 J 与 K 不冲突，最优可选 2 个。",
+    "answer_source": "reference",
+    "stem_html": "<p><strong>Problem Variation: Activity Selection Strategies</strong></p>\n<p>In the <strong>Activity Selection Problem</strong>, we are given a set of activities <span class=\"math-inline\">\\(S=\\{a_1,a_2,\\ldots,a_n\\}\\)</span> that wish to use a single resource (e.g. one room). Each <span class=\"math-inline\">\\(a_i\\)</span> takes place during a time interval <span class=\"math-inline\">\\([s_i,f_i)\\)</span>.</p>\n<p>Let us consider the following problem: given the set of activities <span class=\"math-inline\">\\(S\\)</span>, we must select a <strong>maximum size subset</strong> of mutually compatible activities (i.e., no two selected activities overlap).</p>\n<p>Consider the following two greedy strategies:</p>\n<p><strong>Greedy1:</strong></p>\n<p>Sort activities by <strong>non-increasing start time</strong> (<span class=\"math-inline\">\\(s_1\\ge s_2\\ge\\cdots\\ge s_n\\)</span>).</p>\n<ol>\n<li>Select <span class=\"math-inline\">\\(a_1\\)</span>.</li>\n<li>Iterate from <span class=\"math-inline\">\\(i=2\\)</span> to <span class=\"math-inline\">\\(n\\)</span>: if <span class=\"math-inline\">\\(a_i\\)</span> is compatible with the last selected activity, select <span class=\"math-inline\">\\(a_i\\)</span>.</li>\n</ol>\n<p><strong>Greedy2:</strong></p>\n<p>Sort activities by <strong>increasing duration</strong> (<span class=\"math-inline\">\\(f_i-s_i\\)</span>).</p>\n<ol>\n<li>Select the activity with the shortest duration first.</li>\n<li>Iterate through the sorted list: if the current activity is compatible with the set of already selected activities, select it.</li>\n</ol>\n<p>Which of the following statement is correct?</p>",
+    "options_html": [
+     "<p>None of the above two greedy algorithms are optimal.</p>",
+     "<p>Greedy1 is an optimal algorithm and Greedy2 is not.</p>",
+     "<p>Greedy2 is an optimal algorithm and Greedy1 is not.</p>",
+     "<p>Both of the above two greedy algorithms are optimal.</p>"
+    ],
+    "options_plain": [
+     "None of the above two greedy algorithms are optimal.",
+     "Greedy1 is an optimal algorithm and Greedy2 is not.",
+     "Greedy2 is an optimal algorithm and Greedy1 is not.",
+     "Both of the above two greedy algorithms are optimal."
+    ],
+    "answer": "B"
+   },
+   {
+    "id": "final-2025-26-q34",
+    "type": "fill",
+    "label": "5-1",
+    "title": "",
+    "score": 6.0,
+    "author": "",
+    "ungraded": false,
+    "explanation": "程序填空（2 空，每空 3 分）。第一空：当前子问题选择 x[i]=j 后，需要在剩余容量 W - s[i].w * x[i] 下递归求解下一个物品 i+1，因此调用 Knapsack01(W - s[i].w * x[i], s, x, val, r, n, i + 1, optx, optp) 并用返回值更新 optp。第二空：递归分支返回后回溯当前层的 val，撤销本层加入的物品价值，即 val -= s[i].p * x[i]。",
+    "answer_source": "reference",
+    "stem_html": "<p>The function <code>Knapsack01</code> is to solve the 0-1 Knapsack problem by backtracking. The parameters are defined as the following:</p>\n<ul>\n<li><code>W</code> is the capacity of the knapsack;</li>\n<li><code>n</code> objects are stored in the array <code>s</code> with the following structure:</li>\n</ul>\n<pre><code class=\"language-c\">typedef struct ObjNode *Objects;\nstruct ObjNode {\n  double w;  /* weight */\n  double p;  /* profit */\n};\n</code></pre>\n<ul>\n<li>Array <code>x</code> stores a feasible solution;</li>\n<li><code>val</code> is the current total profit in the knapsack;</li>\n<li><code>r</code> is the current total profit of the remaining sub-problem;</li>\n<li><code>i</code> is the index of the object <code>s[i]</code>, which is to be checked;</li>\n<li>The optimal solution is stored in the array <code>optx</code>, and the optimal profit in <code>optp</code>.</li>\n</ul>\n<p>Please complete the following program.</p>\n<pre><code class=\"language-c\">double Knapsack01(double W, Objects s, int *x, double val, double r,\n                 int n, int i, int *optx, double optp)\n{   int j;\n    if (i==n) {  /* a feasible solution x is found*/\n        if (val &gt; optp) { /* if val is better, update optp */\n            optp = val;\n            for (j=0; j&lt;n; j++) {\n                optx[j] = x[j];\n            }\n        }\n    }\n    else { /* solve sub-problem s[0]~s[i] */\n        r -= s[i].p;\n        for (j=0; j&lt;=1; j++) {\n            x[i] = j;\n            if (s[i].w*x[i] &lt;= W) {\n                val += s[i].p * x[i];\n                if ((val+r) &gt; optp) {\n                    optp = <input class=\"blank-input\" data-blank=\"0\" type=\"text\" autocomplete=\"off\" style=\"width:46ch\">;\n                }\n                <input class=\"blank-input\" data-blank=\"1\" type=\"text\" autocomplete=\"off\" style=\"width:23ch\">; /* backtrack */\n            }\n        }\n    }\n    return optp;\n}\n</code></pre>",
+    "options_html": [],
+    "answers": [
+     "Knapsack01(W - s[i].w * x[i], s, x, val, r, n, i + 1, optx, optp)",
+     "val -= s[i].p * x[i]"
+    ],
+    "answer": [
+     "Knapsack01(W - s[i].w * x[i], s, x, val, r, n, i + 1, optx, optp)",
+     "val -= s[i].p * x[i]"
+    ],
+    "blank_accept": [
+     [
+      "Knapsack01(W - s[i].w * x[i], s, x, val, r, n, i + 1, optx, optp)",
+      "Knapsack01(W - s[i].w*x[i], s, x, val, r, n, i+1, optx, optp)"
+     ],
+     [
+      "val -= s[i].p * x[i]",
+      "val = val - s[i].p * x[i]"
+     ]
+    ]
+   },
+   {
+    "id": "final-2025-26-q35",
+    "type": "code",
+    "label": "6-1",
+    "title": "",
+    "score": 8.0,
+    "author": "",
+    "ungraded": true,
+    "explanation": "参考实现（C++）。设 baseA 为所有 a_i≤b_i 的物品在第一家店购买的总价（这些物品一定在第一家店买更便宜，且有助于凑满 5 万门槛），baseB 为其余 a_i>b_i 的物品在第二家店购买的总价。对 a_i>b_i 的物品，若改在第一家店买，增量为 Δ_i=0.95a_i-b_i，并使第一家店原价总额增加 a_i。若 baseA >= 50000，折扣必定触发，把所有 Δ_i<0 的物品也放到第一家店即可，答案为 0.95*baseA+baseB+Σ_{Δ_i<0} Δ_i；否则还可以选择不触发折扣，代价为 baseA+baseB。若要触发折扣，需要再选一些 a_i>b_i 的物品使第一家店原价总额增加至少 R=50000-baseA。对额外第一家店原价总额做 0/1 背包 DP（超过 R 的状态并入 R），dp[t] 表示额外原价达到 min(R, 金额) 时的最小增量总和，最终折扣方案代价为 0.95*baseA+baseB+dp[R]，与不折扣方案取较小值。复杂度 O(n·50000) 时间、O(50000) 空间，满足限制。样例中所有物品都满足 a_i>b_i 且总原价 53328≥50000，全部在第一家店买折后价 0.95*53328=50661.60。",
+    "answer_source": "reference",
+    "stem_html": "<h3>Description</h3>\n<p>JoJo wants to buy <span class=\"math-inline\">\\(n\\)</span> (<span class=\"math-inline\">\\(n\\le 1000\\)</span>) items from two different stores.</p>\n<p>For the <span class=\"math-inline\">\\(i\\)</span>-th item, the price in the first store is <span class=\"math-inline\">\\(a_i\\)</span>, and the price in the second store is <span class=\"math-inline\">\\(b_i\\)</span> (The price of each item shall not exceed <span class=\"math-inline\">\\(10{,}000\\)</span>).</p>\n<p>JoJo must choose <strong>exactly one store</strong> to buy each item.</p>\n<p>If the total amount spent in the first store is at least <span class=\"math-inline\">\\(50{,}000\\)</span>, then all items bought in the first store receive a <span class=\"math-inline\">\\(5\\%\\)</span> discount (i.e., their prices become <span class=\"math-inline\">\\(0.95\\times\\)</span> the original price).</p>\n<p>Your task is to determine the minimum total cost JoJo has to pay to buy all items.</p>\n<h3>Format of function</h3>\n<pre><code class=\"language-c\">double MinTotalCost(int n, int a[], int b[]);\n</code></pre>\n<ul>\n<li><code>n</code> is an integer representing the number of items JoJo wants to buy.</li>\n<li><code>a</code> is an integer array of length <span class=\"math-inline\">\\(n\\)</span>, where <code>a[i]</code> denotes the price of the <span class=\"math-inline\">\\(i\\)</span>-th item in the first store.</li>\n<li><code>b</code> is an integer array of length <span class=\"math-inline\">\\(n\\)</span>, where <code>b[i]</code> denotes the price of the <span class=\"math-inline\">\\(i\\)</span>-th item in the second store.</li>\n</ul>\n<p>The function <code>MinTotalCost</code> is supposed to return the minimum total cost required for JoJo to buy all <span class=\"math-inline\">\\(n\\)</span> items.</p>\n<p>The returned value should be accurate within reasonable floating-point precision.</p>\n<h3>Hint</h3>\n<p>Let's first consider solving this problem using a greedy approach. Separate the items into two groups. If <span class=\"math-inline\">\\(a_i\\le b_i\\)</span>, always buy from Store 1. These items are cheaper (or equal) and help reach the threshold. Add them to your base sum immediately. Only perform DP on items where <span class=\"math-inline\">\\(a_i&gt;b_i\\)</span>.</p>\n<p>Then we use a <strong>0/1 knapsack dynamic programming</strong> approach.</p>\n<p>Let <code>dp[x]</code> represent the minimum total cost paid in the second store when the total price of items bought in the first store (before discount) is exactly <span class=\"math-inline\">\\(x\\)</span>.</p>\n<p>You only need to consider <span class=\"math-inline\">\\(x&lt;50000\\)</span>, since once the total reaches <span class=\"math-inline\">\\(50{,}000\\)</span>, the discount is applied and the answer can be computed directly.</p>\n<h3>Sample program of judge</h3>\n<pre><code class=\"language-c\">#include &lt;stdio.h&gt;\n#include &lt;algorithm&gt;\nusing namespace std;\n\nconst int Inf = 1000000000;\nconst int threshold = 50000;\nconst int maxn = 1000;\n\ndouble MinTotalCost(int n, int a[], int b[]);\n\nint main()\n{\n    int n;\n    int a[maxn], b[maxn];\n\n    scanf(&quot;%d&quot;, &amp;n);\n    for (int i = 0; i &lt; n; ++i)\n        scanf(&quot;%d %d&quot;, &amp;a[i], &amp;b[i]);\n\n    printf(&quot;%.2f\\n&quot;, MinTotalCost(n, a, b));\n    return 0;\n}\n\n/* Your function will be put here */\n</code></pre>\n<h3>Sample Input</h3>\n<pre><code class=\"language-text\">6\n9999 9900\n8888 8800\n7777 7700\n7777 7700\n8888 8800\n9999 9900\n</code></pre>\n<h3>Sample Output</h3>\n<pre><code class=\"language-text\">50661.60\n</code></pre>\n<p>Code Size Limit: 16 KB</p>\n<p>Time Limit: 400 ms</p>\n<p>Memory Limit: 64 MB</p>\n<p>Eligible Language: C++</p>",
+    "options_html": [],
+    "answer": "",
+    "reference_code": "double MinTotalCost(int n, int a[], int b[]) {\n    long long baseA = 0, baseB = 0;\n    struct Item { int w; double delta; };\n    vector<Item> items;\n    for (int i = 0; i < n; ++i) {\n        if (a[i] <= b[i]) {\n            baseA += a[i];\n        } else {\n            baseB += b[i];\n            items.push_back({a[i], 0.95 * a[i] - b[i]});\n        }\n    }\n    if (baseA >= 50000) {\n        double ans = 0.95 * baseA + baseB;\n        for (auto &it : items)\n            if (it.delta < 0) ans += it.delta;\n        return ans;\n    }\n    double ans = (double)(baseA + baseB);  // no discount\n    int R = 50000 - (int)baseA;\n    const double INF = 1e100;\n    vector<double> dp(R + 1, INF), ndp;\n    dp[0] = 0;\n    for (auto &it : items) {\n        ndp = dp;\n        for (int t = 0; t <= R; ++t) {\n            if (dp[t] >= INF / 2) continue;\n            int nt = min(R, t + it.w);\n            ndp[nt] = min(ndp[nt], dp[t] + it.delta);\n        }\n        dp.swap(ndp);\n    }\n    if (dp[R] < INF / 2) {\n        double cost = 0.95 * baseA + baseB + dp[R];\n        if (cost < ans) ans = cost;\n    }\n    return ans;\n}",
+    "reference_language": "cpp"
+   }
+  ]
+ },
+ {
   "id": "midterm-2024-25",
   "year": "2024-25",
   "term": "秋冬",
