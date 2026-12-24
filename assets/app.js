@@ -54,7 +54,7 @@
 
   /* ---------------- storage ---------------- */
   function defaultDb() {
-    return { v: 2, papers: {}, history: [], settings: { single: false, font: 15, hideClock: false } };
+    return { v: 2, papers: {}, history: [], settings: { single: false, font: 15, hideClock: false, instant: false } };
   }
   function loadDb() {
     try {
@@ -64,7 +64,7 @@
       if (!d || typeof d !== 'object') return defaultDb();
       d.papers = d.papers || {};
       d.history = Array.isArray(d.history) ? d.history : [];
-      d.settings = Object.assign({ single: false, font: 15, hideClock: false }, d.settings || {});
+      d.settings = Object.assign({ single: false, font: 15, hideClock: false, instant: false }, d.settings || {});
       return d;
     } catch (e) { return defaultDb(); }
   }
@@ -82,10 +82,10 @@
   }
   function getState(paperId) {
     if (!db.papers[paperId]) {
-      db.papers[paperId] = { ans: {}, drafts: {}, done: false, seconds: 0, started: false, lastType: null, lastPos: 0, submittedAt: null, result: null };
+      db.papers[paperId] = { ans: {}, drafts: {}, instant: {}, done: false, seconds: 0, started: false, lastType: null, lastPos: 0, submittedAt: null, result: null };
     }
     const st = db.papers[paperId];
-    st.ans = st.ans || {}; st.drafts = st.drafts || {};
+    st.ans = st.ans || {}; st.drafts = st.drafts || {}; st.instant = st.instant || {};
     return st;
   }
 
@@ -229,6 +229,28 @@
     res.total = Math.round(res.total * 100) / 100;
     res.max = Math.round(res.max * 100) / 100;
     return res;
+  }
+  function isInstantMode() { return !!db.settings.instant; }
+  function instantGraded(q, st) {
+    return !!(isInstantMode() && q && q._gradable && st && st.instant && st.instant[q._key]);
+  }
+  function resultShownFor(q, st, done) {
+    return !!done || instantGraded(q, st);
+  }
+  function allInstantGraded(paper, st) {
+    const gradable = paper.questions.filter(function (q) { return q._gradable; });
+    return gradable.length > 0 && gradable.every(function (q) { return !!st.instant[q._key]; });
+  }
+  function hasPaperProgress(st) {
+    if (!st) return false;
+    if (st.done || (st.instant && Object.keys(st.instant).length)) return true;
+    if (st.ans) {
+      return Object.keys(st.ans).some(function (k) {
+        const a = st.ans[k];
+        return Array.isArray(a) ? a.some(function (x) { return String(x == null ? '' : x).trim() !== ''; }) : !!a;
+      });
+    }
+    return false;
   }
   function paperStats(paper) {
     const st = db.papers[paper.key];
@@ -456,6 +478,11 @@
     if (st.done && !st.result) st.result = calcResult(paper, st);
     const done = !!st.done;
     const res = done ? st.result : null;
+    const instant = isInstantMode();
+    const modeSwitch = '<button type="button" class="mode-switch" data-action="toggle-mode" aria-label="切换批改模式" title="点击切换：整卷提交 / 即时批改">' +
+      '<span class="mode-opt' + (!instant ? ' on' : '') + '">整卷提交</span>' +
+      '<span class="mode-opt' + (instant ? ' on' : '') + '">即时批改</span>' +
+    '</button>';
     app.innerHTML =
       '<div class="paper-topline">' +
         '<a class="back-link" href="#/overview/' + view.tab + '">← 返回概览</a>' +
@@ -464,7 +491,7 @@
           '<span class="timer"' + (db.settings.hideClock ? ' style="display:none"' : '') + '>' +
             '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>' +
             '<span class="timer-text num">' + fmtClock(elapsedOf(st)) + '</span>' +
-          '</span>' +
+          '</span>' + modeSwitch +
           '<div class="settings-wrap">' +
             '<button type="button" class="btn ghost sm" data-action="toggle-settings" aria-haspopup="true">' +
               '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>' +
@@ -474,7 +501,7 @@
           '</div>' +
           (done
             ? '<button type="button" class="btn sm" data-action="open-result">本卷详情</button><button type="button" class="btn danger sm" data-action="restart">重做</button>'
-            : '<button type="button" class="btn primary sm" data-action="submit">提交客观题</button>') +
+            : '<button type="button" class="btn primary sm" data-action="submit">' + (instant ? '交卷并记录' : '提交客观题') + '</button>') +
         '</div>' +
       '</div>' +
       (done ? resultStripHtml(paper, res, st) : '') +
@@ -500,6 +527,7 @@
   function renderSidebar() {
     const side = $('#paperSide'); if (!side || !currentPaper) return;
     const paper = currentPaper, st = getState(paper.key), done = !!st.done;
+    const instant = isInstantMode();
     const types = paper.types;
     const typeNav = types.map(function (t) {
       const qs = typeQuestions(paper, t);
@@ -511,15 +539,16 @@
     const qs = typeQuestions(paper, view.type);
     const nums = qs.map(function (q, i) {
       let cls = 'num-btn';
-      if (done && q._gradable) cls += calcQuestion(q, st).correct ? ' right' : ' wrong';
-      else if (done && !q._gradable) cls += '';
+      const shown = resultShownFor(q, st, done);
+      if (shown && q._gradable) cls += calcQuestion(q, st).correct ? ' right' : ' wrong';
+      else if (shown && !q._gradable) cls += '';
       else if (isAnswered(q, st)) cls += ' answered';
       if (i === view.pos) cls += ' here';
       return '<button type="button" class="' + cls + '" data-action="jump" data-index="' + i + '" title="第 ' + (i + 1) + ' 题">' + (i + 1) + '</button>';
     }).join('');
     side.innerHTML =
       '<div class="side-card">' +
-        '<p class="side-title">题型</p>' +
+        '<p class="side-title side-title-row"><span>题型</span><span class="side-count-label">作答 / 题数</span></p>' +
         '<div class="type-nav">' + typeNav + '</div>' +
       '</div>' +
       '<div class="side-card">' +
@@ -530,6 +559,7 @@
           '<span class="legend-dot right"></span>正确 ' +
           '<span class="legend-dot wrong"></span>错误' +
         '</p>' +
+        (instant ? '<p class="side-mode-hint">即时批改：判断题 / 单选题选择后立即判分；多选与程序填空点击“批改本题”。</p>' : '') +
         '<label class="side-check"><input type="checkbox" data-action="toggle-single" ' + (db.settings.single ? 'checked' : '') + '> 单题作答</label>' +
       '</div>';
   }
@@ -571,6 +601,8 @@
     const isRef = q.type === 'prog' || q.type === 'func' || q.type === 'code';
     const gradable = q._gradable;
     const ua = st.ans[q._key];
+    const instant = isInstantMode();
+    const showResult = resultShownFor(q, st, done);
     let optsHtml = '';
     if (isChoice) {
       const opts = q.options_html || [];
@@ -580,14 +612,14 @@
       for (let i = 0; i < n; i++) {
         const key = q.type === 'tf' ? (i === 0 ? 'T' : 'F') : String.fromCharCode(65 + i);
         const selected = multi ? (Array.isArray(ua) && ua.indexOf(key) !== -1) : ua === key;
-        const correct = done && gradable && answerIncludes(q, key);
-        const wrongPick = done && selected && !correct;
-        const missed = done && correct && !selected;
-        const cls = ['opt-label', selected ? 'checked' : '', correct ? 'correct' : '', wrongPick ? 'wrong' : '', missed ? 'missed' : '', done ? 'disabled' : ''].filter(Boolean).join(' ');
+        const correct = showResult && gradable && answerIncludes(q, key);
+        const wrongPick = showResult && selected && !correct;
+        const missed = showResult && correct && !selected;
+        const cls = ['opt-label', selected ? 'checked' : '', correct ? 'correct' : '', wrongPick ? 'wrong' : '', missed ? 'missed' : '', showResult ? 'disabled' : ''].filter(Boolean).join(' ');
         const bodyHtml = q.type === 'tf' ? (i === 0 ? '正确' : '错误') : (opts[i] || esc((q.options_plain || [])[i] || ''));
         rows.push(
           '<label class="' + cls + '" data-opt="' + i + '">' +
-            '<input type="' + (multi ? 'checkbox' : 'radio') + '" name="q_' + esc(q._key) + '" value="' + key + '" data-pick="1" data-q="' + esc(q._key) + '" data-key="' + key + '"' + (selected ? ' checked' : '') + ((done || !gradable) ? ' disabled' : '') + '>' +
+            '<input type="' + (multi ? 'checkbox' : 'radio') + '" name="q_' + esc(q._key) + '" value="' + key + '" data-pick="1" data-q="' + esc(q._key) + '" data-key="' + key + '"' + (selected ? ' checked' : '') + ((showResult || !gradable) ? ' disabled' : '') + '>' +
             '<span class="opt-key">' + key + '</span>' +
             '<span class="opt-body">' + bodyHtml + '</span>' +
           '</label>'
@@ -604,11 +636,18 @@
     if (isFill && !gradable) {
       extra += '<div class="notice">' + (q.ungraded ? '原卷未提供参考答案，本题不自动判分。' : '本题不支持自动判分。') + '</div>';
     }
+    if (gradable && instant && !showResult && (q.type === 'multi' || q.type === 'fill')) {
+      extra += '<div class="instant-bar">' +
+        '<button type="button" class="btn primary sm" data-action="grade-q" data-q="' + esc(q._key) + '">批改本题</button>' +
+        '<span class="muted">' + (q.type === 'multi' ? '选好后点击批改，提交后不可修改' : '填写后点击批改，提交后不可修改') + '</span>' +
+      '</div>';
+    }
     const statusHtml = questionStatusHtml(q, st, done);
     const explain = explainPanelHtml(q, st, done);
     const sourceTag = q.source_set ? '<span class="q-source">' + esc(q.source_kind || '') + (q.source_kind ? ' · ' : '') + esc(q.source_set) + '</span>' : '';
     const titleTag = q.title ? '<span class="q-title">' + esc(q.title) + '</span>' : '';
     const headRight = '';
+    const autoShowExplain = !done && gradable && instant && !!st.instant[q._key];
     return '<article class="question-card ' + (q._gradable ? '' : 'ungraded') + '" data-qid="' + esc(q._key) + '" data-index="' + idx + '">' +
       '<div class="q-head">' +
         '<span class="q-label">' + esc(q.label || (idx + 1)) + '</span>' +
@@ -620,12 +659,12 @@
       '<div class="q-stem rendered-markdown">' + (q.stem_html || '<p></p>') + '</div>' +
       optsHtml + extra +
       '<div class="q-foot">' +
-        '<button type="button" class="link-btn" data-action="explain-toggle">查看解析</button>' +
+        '<button type="button" class="link-btn" data-action="explain-toggle">' + (autoShowExplain ? '收起解析' : '查看解析') + '</button>' +
         (q.answer_source === 'reference' ? '<span class="muted" style="font-size:11.5px">参考答案由题目推导整理</span>' : '') +
         '<span class="spacer"></span>' +
         '<span class="muted q-pts"></span>' +
       '</div>' +
-      '<div class="explain-panel hidden">' + explain + '</div>' +
+      '<div class="explain-panel' + (autoShowExplain ? '' : ' hidden') + '">' + explain + '</div>' +
     '</article>';
   }
   function questionStatusHtml(q, st, done) {
@@ -633,12 +672,14 @@
       if (q.type === 'fill') return '<span class="q-status neutral">参考题 · 不自动判分</span>';
       return '<span class="q-status neutral">' + (isAnswered(q, st) ? '草稿已保存' : '参考题 · 不自动判分') + '</span>';
     }
-    if (done) {
+    const shown = resultShownFor(q, st, done);
+    if (shown) {
       const r = calcQuestion(q, st);
       if (r.correct) return '<span class="q-status right">回答正确 +' + fmtNum(r.got) + ' 分</span>';
       if (!r.answered) return '<span class="q-status wrong">未作答</span>';
       return '<span class="q-status wrong">回答错误' + (r.got > 0 ? '，得 ' + fmtNum(r.got) + ' / ' + fmtNum(r.max) + ' 分' : '') + '</span>';
     }
+    if (isInstantMode() && isAnswered(q, st)) return '<span class="q-status neutral">已作答 · 待批改</span>';
     return '<span class="q-status neutral">' + (isAnswered(q, st) ? '已作答' : '未作答') + '</span>';
   }
   function explainPanelHtml(q, st, done) {
@@ -669,12 +710,13 @@
       const q = currentPaper.qByKey[card.dataset.qid];
       if (!q || q.type !== 'fill') return;
       const arr = st.ans[q._key] || [];
+      const shown = resultShownFor(q, st, done);
       $$('.blank-input', card).forEach(function (inp) {
         const i = Number(inp.dataset.blank);
         inp.value = arr[i] || '';
-        inp.disabled = done || !q._gradable;
+        inp.disabled = shown || !q._gradable;
         inp.classList.remove('correct', 'wrong');
-        if (done && q._gradable) {
+        if (shown && q._gradable) {
           const ok = blankCorrect(q, i, inp.value);
           inp.classList.add(ok ? 'correct' : 'wrong');
         }
@@ -697,11 +739,49 @@
     if (!currentPaper || !card) return null;
     return currentPaper.qByKey[card.dataset.qid] || null;
   }
+  function refreshQuestionCard(card, q, st) {
+    if (!currentPaper || !card) return;
+    const idx = typeQuestions(currentPaper, q.type).indexOf(q);
+    if (idx === -1) return;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = renderQuestion(q, idx, !!st.done, st);
+    const next = tmp.firstElementChild;
+    if (!next) return;
+    card.replaceWith(next);
+    hydrateFillInputs();
+    scheduleTypeset(next);
+  }
+  function gradeQuestionInstant(q, card) {
+    if (!currentPaper || !q || !q._gradable) return;
+    const st = getState(currentPaper.key);
+    if (st.done || !isInstantMode() || st.instant[q._key]) return;
+    if (!isAnswered(q, st)) {
+      toast(q.type === 'fill' ? '请先填写答案再批改' : '请先选择答案再批改');
+      return;
+    }
+    st.instant[q._key] = Date.now();
+    st.started = true;
+    saveSoon();
+    const paper = currentPaper;
+    if (allInstantGraded(paper, st)) {
+      finishSubmit(true);
+      return;
+    }
+    if (!card) {
+      $$('#paperMain .question-card').some(function (c) {
+        if (c.dataset.qid === q._key) { card = c; return true; }
+        return false;
+      });
+    }
+    if (card) refreshQuestionCard(card, q, st);
+    renderSidebar();
+  }
 
   function handlePick(inp) {
     if (!currentPaper) return;
     const q = currentPaper.qByKey[inp.dataset.q]; if (!q || !q._gradable) return;
     const st = getState(currentPaper.key); if (st.done) return;
+    if (isInstantMode() && st.instant[q._key]) return;
     const key = inp.dataset.key;
     if (q.type === 'multi') {
       const card = inp.closest('.question-card');
@@ -712,10 +792,14 @@
     }
     st.started = true; saveSoon();
     const card = inp.closest('.question-card');
-    if (card) refreshChoiceCard(card, q, st);
     const qs = typeQuestions(currentPaper, view.type);
     const i = qs.indexOf(q); if (i !== -1) view.pos = i;
     st.lastPos = view.pos;
+    if (isInstantMode() && q.type !== 'multi') {
+      gradeQuestionInstant(q, card);
+      return;
+    }
+    if (card) refreshChoiceCard(card, q, st);
     renderSidebar();
   }
   function handleBlankInput(inp) {
@@ -723,6 +807,7 @@
     const card = inp.closest('.question-card'); if (!card) return;
     const q = currentQuestionFromCard(card); if (!q || q.type !== 'fill' || !q._gradable) return;
     const st = getState(currentPaper.key); if (st.done) return;
+    if (isInstantMode() && st.instant[q._key]) return;
     const arr = Array.isArray(st.ans[q._key]) ? st.ans[q._key].slice() : [];
     arr[Number(inp.dataset.blank)] = inp.value;
     st.ans[q._key] = arr; st.started = true; saveSoon();
@@ -803,13 +888,25 @@
     if (st.done) return;
     const res = calcResult(paper, st);
     if (!res.n) { toast('本卷没有可自动判分的客观题'); return; }
+    if (isInstantMode()) {
+      const graded = paper.questions.filter(function (q) { return q._gradable && st.instant[q._key]; }).length;
+      const pending = Math.max(0, res.n - graded);
+      openModal(
+        '<h3>交卷并记录成绩</h3>' +
+        '<p>本卷可判分 <b>' + res.n + '</b> 题，当前已批改 <b>' + graded + '</b> 题' +
+        (pending ? '，尚有 <b>' + pending + '</b> 题未完成（未作答或待批改）' : '') +
+        '。交卷后整卷将锁定，未批改题目按未作答计分，并记录本次成绩。</p>' +
+        '<div class="modal-actions"><button type="button" class="btn" data-action="modal-close">继续作答</button><button type="button" class="btn primary" data-action="confirm-submit">确认交卷</button></div>'
+      );
+      return;
+    }
     openModal(
       '<h3>提交' + (paper.kind === 'lecture' ? '本讲练习' : '本卷客观题') + '</h3>' +
       '<p>本' + (paper.kind === 'lecture' ? '讲' : '卷') + '可判分 <b>' + res.n + '</b> 题，共 <b>' + fmtNum(res.max) + '</b> 分，尚有 <b>' + res.empty + '</b> 题未作答。提交后客观题答案将锁定，并显示对错与参考解析。</p>' +
       '<div class="modal-actions"><button type="button" class="btn" data-action="modal-close">再检查一下</button><button type="button" class="btn primary" data-action="confirm-submit">确认提交</button></div>'
     );
   }
-  function finishSubmit() {
+  function finishSubmit(autoFinal) {
     if (!currentPaper) return;
     const paper = currentPaper, st = getState(paper.key);
     if (st.done) { closeModal(); return; }
@@ -824,9 +921,9 @@
     });
     saveDb(); closeModal();
     renderPaper(paper.key);
-    openResultModal(true);
+    openResultModal(true, autoFinal);
   }
-  function openResultModal(justSubmitted) {
+  function openResultModal(justSubmitted, autoFinal) {
     if (!currentPaper) return;
     const paper = currentPaper, st = getState(paper.key);
     if (!st.done) return;
@@ -837,7 +934,7 @@
       return '<li>' + esc(q.label || '') + '：<b>' + esc(a) + '</b></li>';
     }).join('');
     openModal(
-      '<h3>' + (justSubmitted ? '提交成功 · ' : '') + esc(paper.title) + '</h3>' +
+      '<h3>' + (autoFinal ? '全部完成 · ' : (justSubmitted ? '提交成功 · ' : '')) + esc(paper.title) + '</h3>' +
       '<div class="score-big"><strong>' + fmtNum(res.total) + '</strong><span>/ ' + fmtNum(res.max) + ' 分 · 得分率 ' + rate + '%</span></div>' +
       '<div class="kpi-row">' +
         '<div class="kpi"><span>答对</span><strong>' + res.correct + ' / ' + res.n + ' 题</strong></div>' +
@@ -856,10 +953,40 @@
       '<div class="modal-actions"><button type="button" class="btn" data-action="modal-close">取消</button><button type="button" class="btn danger" data-action="confirm-restart">确认重做</button></div>'
     );
   }
+  function toggleMode() {
+    if (!currentPaper) return;
+    const paper = currentPaper, st = getState(paper.key);
+    const newInstant = !db.settings.instant;
+    const targetLabel = newInstant ? '即时批改' : '整卷提交';
+    if (hasPaperProgress(st)) {
+      openModal(
+        '<h3>切换为「' + targetLabel + '」模式？</h3>' +
+        '<p>' + (newInstant
+          ? '切换后，判断题 / 单选题选择后立即判分；多选题和程序填空题点击“批改本题”后立即判分并显示解析。'
+          : '切换后，所有客观题作答完毕后统一点击“提交客观题”批改。') + '</p>' +
+        '<p class="muted">当前作答' + (st.done ? '与本次成绩' : '') + '将被清空，历史提交记录会保留。</p>' +
+        '<div class="modal-actions"><button type="button" class="btn" data-action="modal-close">取消</button>' +
+        '<button type="button" class="btn primary" data-action="confirm-mode" data-mode="' + (newInstant ? 'instant' : 'full') + '">确认切换</button></div>'
+      );
+      return;
+    }
+    applyModeChange(newInstant);
+  }
+  function applyModeChange(newInstant) {
+    if (!currentPaper) return;
+    const paper = currentPaper, st = getState(paper.key);
+    db.settings.instant = !!newInstant;
+    st.ans = {}; st.instant = {}; st.done = false; st.result = null; st.seconds = 0; st.started = false;
+    st.submittedAt = null; st.lastType = null; st.lastPos = 0;
+    saveDb(); closeModal();
+    view.type = null; view.pos = 0;
+    renderPaper(paper.key);
+    toast('已切换为「' + (newInstant ? '即时批改' : '整卷提交') + '」模式');
+  }
   function doRestart() {
     if (!currentPaper) return;
     const paper = currentPaper, st = getState(paper.key);
-    st.ans = {}; st.drafts = {}; st.done = false; st.result = null; st.seconds = 0; st.started = false; st.submittedAt = null; st.lastType = null; st.lastPos = 0;
+    st.ans = {}; st.drafts = {}; st.instant = {}; st.done = false; st.result = null; st.seconds = 0; st.started = false; st.submittedAt = null; st.lastType = null; st.lastPos = 0;
     saveDb(); closeModal();
     view.type = null; view.pos = 0;
     renderPaper(paper.key);
@@ -937,6 +1064,13 @@
     }
     if (act === 'filter') { view.filter = actEl.getAttribute('data-filter') || 'all'; renderOverviewBody(); return; }
     if (act === 'switch-type') { switchType(actEl.getAttribute('data-type')); return; }
+    if (act === 'toggle-mode') { toggleMode(); return; }
+    if (act === 'confirm-mode') { applyModeChange(actEl.getAttribute('data-mode') === 'instant'); return; }
+    if (act === 'grade-q') {
+      const q = currentPaper && currentPaper.qByKey[actEl.getAttribute('data-q')];
+      gradeQuestionInstant(q, actEl.closest('.question-card'));
+      return;
+    }
     if (act === 'jump') { jumpTo(Number(actEl.getAttribute('data-index'))); return; }
     if (act === 'prev-q') { stepQuestion(-1); return; }
     if (act === 'next-q') { stepQuestion(1); return; }
